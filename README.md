@@ -31,7 +31,7 @@ YourUnityProject/
 **File → Build Settings → Player Settings → Android Settings:**
 
 ```
-Package Name: com.elipse.filePickerApp
+Package Name: com.elipse.filepicker.plugin
 Minimum API Level: 23
 Target API Level: Automatic (highest installed)
 Scripting Backend: IL2CPP

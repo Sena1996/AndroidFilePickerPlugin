@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace 'com.elipse.filepicker.plugin'
-    compileSdk 33
-    buildToolsVersion "33.0.0"
+    compileSdk 34
+    buildToolsVersion "35.0.0"
 
     defaultConfig {
         minSdk 23
-        targetSdk 33
+        targetSdk 34
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -36,18 +36,18 @@ android {
             // Remove debug logs
             buildConfigField "boolean", "DEBUG_MODE", "false"
         }
-        
+
         minRelease {
             // Maximum minification for Unity
             minifyEnabled true
             debuggable false
-            
+
             // Use minimal ProGuard rules
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules-min.pro'
-            
+
             buildConfigField "boolean", "DEBUG_MODE", "false"
         }
-        
+
         debug {
             // No minification for debug
             minifyEnabled false
@@ -62,7 +62,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-    
+
     // Unity plugin configuration
     libraryVariants.all { variant ->
         variant.outputs.all { output ->
@@ -83,10 +83,10 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.core:core:1.10.1'
     implementation 'androidx.documentfile:documentfile:1.0.1'
-    
+
     // Remove Material Design - causes Unity conflicts
     // implementation 'com.google.android.material:material:1.8.0'
-    
+
     // Test dependencies
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
