@@ -1,0 +1,43 @@
+package com.elipse.filepicker.plugin;
+
+/**
+ * Security configuration constants
+ * Created by Elipse
+ */
+public class SecurityConfig {
+
+    // Maximum file size (100MB)
+    public static final long MAX_FILE_SIZE = 100L * 1024L * 1024L;
+
+    // Temporary file retention time (24 hours)
+    public static final long FILE_RETENTION_TIME = 24L * 60L * 60L * 1000L;
+
+    // Allowed MIME types for upload
+    public static final String[] ALLOWED_MIME_TYPES = {
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "video/mp4",
+            "video/mpeg",
+            "audio/mpeg",
+            "audio/wav",
+            "application/pdf",
+            "text/plain",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    };
+
+    // Blocked file extensions
+    public static final String[] BLOCKED_EXTENSIONS = {
+            ".exe", ".dll", ".so", ".apk", ".dex", ".jar",
+            ".sh", ".bat", ".cmd", ".ps1", ".vbs", ".js",
+            ".com", ".scr", ".msi", ".dmg", ".app"
+    };
+
+    // App configuration
+    public static final String APP_NAME = "ElipseFilePicker";
+    public static final String APP_VERSION = "1.0.0";
+}
