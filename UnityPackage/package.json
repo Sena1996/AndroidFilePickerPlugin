@@ -1,0 +1,21 @@
+{
+  "name": "com.elipsetechnology.utils.filepicker",
+  "displayName": "Elipse Technology - File Picker Utils",
+  "version": "1.0.0",
+  "unity": "2020.3",
+  "description": "Secure file picker plugin for Unity Android apps with enterprise-grade security features. Supports image, video, audio, and document selection with advanced validation.",
+  "keywords": ["android", "filepicker", "security", "mobile", "utils"],
+  "category": "Mobile",
+  "author": {
+    "name": "Elipse Technology",
+    "url": "https://github.com/elipsetechnology"
+  },
+  "dependencies": {},
+  "samples": [
+    {
+      "displayName": "File Picker Examples",
+      "description": "Complete examples showing file picker usage",
+      "path": "Assets/Examples"
+    }
+  ]
+}

@@ -16,58 +16,58 @@
 # Our Plugin Classes (CRITICAL - Unity calls these)
 #============================================
 # Keep all public classes in our package
--keep public class com.elipse.filepicker.plugin.** {
+-keep public class com.elipseTechnology.sena.devApp.template.utils.** {
     public *;
     protected *;
 }
 
 # Specifically keep our main entry point with EXACT method signatures
--keep class com.elipse.filepicker.plugin.SecureFilePicker {
-    public static com.elipse.filepicker.plugin.SecureFilePicker getInstance();
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
+    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
     public void pickFile(java.lang.String, java.lang.String, java.lang.String);
     public void processSelectedFile(android.net.Uri);
     public void cleanup();
 }
 
 # Keep PermissionManager with EXACT method signatures
--keep class com.elipse.filepicker.plugin.PermissionManager {
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager {
     public <init>(android.content.Context);
-    public void requestPermission(java.lang.String, java.lang.String, com.elipse.filepicker.plugin.PermissionManager$PermissionCallback);
+    public void requestPermission(java.lang.String, java.lang.String, com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager$PermissionCallback);
     public static void onRequestPermissionsResult(int, java.lang.String[], int[]);
     public boolean isPermissionPermanentlyDenied(java.lang.String);
     public void openAppSettings();
 }
 
 # Keep PermissionCallback interface
--keep interface com.elipse.filepicker.plugin.PermissionManager$PermissionCallback {
+-keep interface com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager$PermissionCallback {
     void onResult(boolean);
 }
 
 # Keep FilePickerFragment with EXACT methods
--keep class com.elipse.filepicker.plugin.FilePickerFragment {
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.FilePickerFragment {
     public <init>();
-    public void setFilePicker(com.elipse.filepicker.plugin.SecureFilePicker);
+    public void setFilePicker(com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker);
     public void setIntent(android.content.Intent);
     public void onCreate(android.os.Bundle);
     public void onActivityResult(int, int, android.content.Intent);
 }
 
 # Keep FileSecurityValidator with EXACT methods
--keep class com.elipse.filepicker.plugin.FileSecurityValidator {
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.FileSecurityValidator {
     public <init>(android.content.Context);
     public boolean validateFile(java.io.File);
     public java.lang.String getMimeType(java.io.File);
 }
 
 # Keep CryptoManager with EXACT methods
--keep class com.elipse.filepicker.plugin.CryptoManager {
+-keep class com.elipseTechnology.sena.devApp.template.utils.core.CryptoManager {
     public <init>(android.content.Context);
     public java.lang.String computeFileHash(java.io.File);
     public java.lang.String generateFileId();
 }
 
 # Keep SecurityConfig constants
--keep class com.elipse.filepicker.plugin.SecurityConfig {
+-keep class com.elipseTechnology.sena.devApp.template.utils.core.SecurityConfig {
     public static final long MAX_FILE_SIZE;
     public static final long FILE_RETENTION_TIME;
     public static final java.lang.String[] ALLOWED_MIME_TYPES;
@@ -80,14 +80,14 @@
 # Alternative: Using wildcards correctly
 #============================================
 # If you prefer wildcards, use them like this:
--keepclassmembers class com.elipse.filepicker.plugin.SecureFilePicker {
-    public static com.elipse.filepicker.plugin.SecureFilePicker getInstance();
+-keepclassmembers class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
+    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
     public void pickFile(...);
     public void processSelectedFile(...);
     public void cleanup();
 }
 
--keepclassmembers class com.elipse.filepicker.plugin.PermissionManager {
+-keepclassmembers class com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager {
     public static void onRequestPermissionsResult(...);
 }
 
@@ -230,7 +230,7 @@
 # Warnings Suppression
 #============================================
 # Ignore warnings about missing classes (if any)
--dontwarn com.elipse.filepicker.plugin.**
+-dontwarn com.elipseTechnology.sena.devApp.template.utils.**
 -dontwarn com.unity3d.player.**
 -dontwarn org.json.**
 
@@ -249,4 +249,4 @@
 # Final Safety Net (for testing)
 #============================================
 # Uncomment this if you have issues to keep everything
-# -keep class com.elipse.filepicker.plugin.** { *; }
+# -keep class com.elipseTechnology.sena.devApp.template.utils.** { *; }

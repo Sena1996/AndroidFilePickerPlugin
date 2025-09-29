@@ -1,7 +1,8 @@
-package com.elipse.filepicker.plugin;
+package com.elipseTechnology.sena.devApp.template.utils.filepicker;
 
 import android.content.Context;
 import android.util.Log;
+import com.elipseTechnology.sena.devApp.template.utils.core.SecurityConfig;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -13,7 +14,7 @@ import java.io.FileInputStream;
 public class FileSecurityValidator {
 
     private static final String TAG = "ElipseFileValidator";
-    private static final long MAX_FILE_SIZE = 100L * 1024L * 1024L; // 100MB
+    // Using SecurityConfig.MAX_FILE_SIZE
 
     private Context context;
 
@@ -32,7 +33,7 @@ public class FileSecurityValidator {
 
         // Check file size
         long fileSize = file.length();
-        if (fileSize > MAX_FILE_SIZE) {
+        if (fileSize > SecurityConfig.MAX_FILE_SIZE) {
             Log.e(TAG, "File too large: " + fileSize + " bytes");
             return false;
         }

@@ -2,8 +2,8 @@
 # These rules will be applied to any app that uses this library
 
 # Keep our public API
--keep class com.elipse.filepicker.plugin.SecureFilePicker {
-    public static com.elipse.filepicker.plugin.SecureFilePicker getInstance();
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
+    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
     public void pickFile(java.lang.String, java.lang.String, java.lang.String);
     public void cleanup();
 }

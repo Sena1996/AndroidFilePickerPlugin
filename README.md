@@ -1,29 +1,50 @@
-# AndroidFilePickerPlugin for Unity
+# Elipse Technology Utils - File Picker Plugin for Unity
 
-Secure file picker plugin for Unity Android apps with advanced security features.
+Secure file picker plugin for Unity Android apps with enterprise-grade security features.
+
+**Package:** `com.elipseTechnology.sena.devApp.template.utils`
 
 ## 📦 Package Contents
 
-- `AndroidFilePickerPlugin.aar` - Main plugin library
-- `FilePicker.cs` - Core Unity script
-- `FilePickerDemo.cs` - Full demo with UI
-- `QuickStartExample.cs` - Minimal example
-- `AndroidManifest.xml` - Required permissions
+```
+UnityPackage/
+├── README.md                               📖 Complete Unity package documentation
+├── package.json                            📦 Unity Package Manager info
+└── Assets/
+    ├── Plugins/Android/                    🤖 Android Integration
+    │   ├── AndroidFilePickerPlugin.aar     - Main plugin library  
+    │   ├── AndroidManifest.xml             - Required permissions
+    │   └── README.md                       - Android technical details
+    ├── Scripts/ElipseTechnology/           📝 Core Scripts
+    │   ├── FilePicker.cs                   - Main Unity API
+    │   └── README.md                       - API documentation
+    └── Examples/                           💡 Usage Examples
+        ├── QuickStartExample.cs            - Minimal example
+        ├── FilePickerDemo.cs               - Complete UI demo
+        └── README.md                       - Examples guide & tutorials
+```
 
 ## 🚀 Quick Setup (5 steps)
 
 ### 1. Copy Files to Unity Project
 
+**Option A: Copy Entire Structure (Recommended)**
 ```
-YourUnityProject/
-├── Assets/
-│   ├── Plugins/Android/
-│   │   ├── AndroidFilePickerPlugin.aar     ← Copy this
-│   │   └── AndroidManifest.xml             ← Copy this
-│   └── Scripts/
-│       ├── FilePicker.cs                   ← Copy this
-│       ├── FilePickerDemo.cs               ← Copy this (optional)
-│       └── QuickStartExample.cs            ← Copy this (optional)
+Copy: UnityPackage/Assets/ → YourUnityProject/Assets/
+```
+📖 **Documentation:** Each folder contains detailed README.md files with complete usage instructions
+
+**Option B: Manual Copy**
+```
+YourUnityProject/Assets/
+├── Plugins/Android/
+│   ├── AndroidFilePickerPlugin.aar     ← Copy from UnityPackage/Assets/Plugins/Android/
+│   └── AndroidManifest.xml             ← Copy from UnityPackage/Assets/Plugins/Android/
+├── Scripts/ElipseTechnology/
+│   └── FilePicker.cs                   ← Copy from UnityPackage/Assets/Scripts/ElipseTechnology/
+└── Examples/ (Optional)
+    ├── QuickStartExample.cs            ← Copy from UnityPackage/Assets/Examples/
+    └── FilePickerDemo.cs               ← Copy from UnityPackage/Assets/Examples/
 ```
 
 ### 2. Unity Player Settings
@@ -31,7 +52,7 @@ YourUnityProject/
 **File → Build Settings → Player Settings → Android Settings:**
 
 ```
-Package Name: com.elipse.filepicker.plugin
+Package Name: com.elipseTechnology.sena.devApp.template.utils
 Minimum API Level: 23
 Target API Level: Automatic (highest installed)
 Scripting Backend: IL2CPP
@@ -43,6 +64,7 @@ API Compatibility Level: .NET Standard 2.1
 ```csharp
 // Attach this to any GameObject
 using UnityEngine;
+using ElipseTechnology.Utils;
 
 public class TestFilePicker : MonoBehaviour
 {
@@ -71,6 +93,8 @@ public class TestFilePicker : MonoBehaviour
 ### 5. Production Usage
 
 ```csharp
+using ElipseTechnology.Utils;
+
 // Get FilePicker instance
 var filePicker = FilePicker.Instance;
 
@@ -79,6 +103,7 @@ filePicker.PickImage(result => { /* handle image */ });
 filePicker.PickVideo(result => { /* handle video */ });
 filePicker.PickAudio(result => { /* handle audio */ });
 filePicker.PickDocument(result => { /* handle document */ });
+filePicker.PickPDF(result => { /* handle PDF only */ });
 
 // Pick with custom MIME type
 filePicker.PickFile("application/pdf", result => { /* handle PDF */ });

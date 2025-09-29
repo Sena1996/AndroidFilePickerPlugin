@@ -1,4 +1,4 @@
-package com.elipse.filepicker.plugin;
+package com.elipseTechnology.sena.devApp.template.utils.filepicker;
 
 import android.app.Activity;
 import android.content.Context;
@@ -8,6 +8,7 @@ import android.os.Build;
 import android.util.Log;
 
 import com.unity3d.player.UnityPlayer;
+import com.elipseTechnology.sena.devApp.template.utils.core.CryptoManager;
 
 import org.json.JSONObject;
 

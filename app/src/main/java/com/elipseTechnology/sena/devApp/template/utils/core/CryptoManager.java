@@ -1,4 +1,4 @@
-package com.elipse.filepicker.plugin;
+package com.elipseTechnology.sena.devApp.template.utils.core;
 
 import android.content.Context;
 import android.util.Base64;

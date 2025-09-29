@@ -10,14 +10,14 @@
 # Core Plugin Classes (Unity Entry Points)
 #============================================
 # Only keep the essential public methods that Unity calls
--keep class com.elipse.filepicker.plugin.SecureFilePicker {
-    public static com.elipse.filepicker.plugin.SecureFilePicker getInstance();
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
+    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
     public void pickFile(java.lang.String, java.lang.String, java.lang.String);
     public void cleanup();
 }
 
 # Keep only essential permission methods
--keep class com.elipse.filepicker.plugin.PermissionManager {
+-keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager {
     public static void onRequestPermissionsResult(int, java.lang.String[], int[]);
 }
 
@@ -66,7 +66,7 @@
 }
 
 # Remove our debug logging
--assumenosideeffects class com.elipse.filepicker.plugin.** {
+-assumenosideeffects class com.elipseTechnology.sena.devApp.template.utils.** {
     *** log*(...);
     *** debug*(...);
 }
@@ -120,7 +120,7 @@
 #============================================
 # Warnings Suppression  
 #============================================
--dontwarn com.elipse.filepicker.plugin.**
+-dontwarn com.elipseTechnology.sena.devApp.template.utils.**
 -dontwarn com.unity3d.player.**
 -dontwarn org.json.**
 -dontwarn android.**
@@ -131,7 +131,7 @@
 # Final Safety (Essential Unity Methods)
 #============================================
 # Ensure Unity can still call our methods
--keepclassmembers class com.elipse.filepicker.plugin.SecureFilePicker {
+-keepclassmembers class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
     public void processSelectedFile(android.net.Uri);
 }
 

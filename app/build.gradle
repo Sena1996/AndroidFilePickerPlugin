@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.elipse.filepicker.plugin'
+    namespace 'com.elipseTechnology.sena.devApp.template.utils'
     compileSdk 34
     buildToolsVersion "35.0.0"
 
