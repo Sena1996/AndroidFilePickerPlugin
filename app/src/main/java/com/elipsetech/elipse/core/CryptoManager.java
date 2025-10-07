@@ -1,4 +1,4 @@
-package com.elipseTechnology.sena.devApp.template.utils.core;
+package com.elipsetech.elipse.core;
 
 import android.content.Context;
 import android.util.Base64;

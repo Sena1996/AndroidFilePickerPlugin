@@ -1,10 +1,12 @@
 using UnityEngine;
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
+using UnityServiceBridge.Core;
 
-namespace ElipseTechnology.Examples
+namespace UnityServiceBridge.Examples
 {
     /// <summary>
-    /// Quick Start Example - Minimal File Picker Usage
+    /// Quick Start Example - Minimal MediaService Usage
+    /// Demonstrates UnityServiceBridge MediaService
     /// Attach this script to any GameObject
     /// </summary>
     public class QuickStartExample : MonoBehaviour
@@ -23,7 +25,7 @@ namespace ElipseTechnology.Examples
                 PickFile();
             }
             
-            Debug.Log("QuickStart: Press Space to pick a file");
+            Debug.Log("QuickStart: Press Space to pick a file using MediaService");
         }
 
         void Update()
@@ -42,15 +44,16 @@ namespace ElipseTechnology.Examples
         {
             Debug.Log($"Picking file with MIME type: {mimeType}");
             
-            FilePicker.Instance.PickFile(mimeType, (result) =>
+            var request = new DocumentRequest { MimeTypes = new[] { mimeType } };
+            ServiceBridge.Services.Media.PickDocument(request, (result) =>
             {
-                if (result.success)
+                if (result.Success)
                 {
                     // File picked successfully
-                    Debug.Log($"✅ File picked: {result.name}");
-                    Debug.Log($"   Size: {result.size} bytes");
-                    Debug.Log($"   Path: {result.path}");
-                    Debug.Log($"   Hash: {result.hash}");
+                    Debug.Log($"✅ File picked: {result.Name}");
+                    Debug.Log($"   Size: {result.Size} bytes");
+                    Debug.Log($"   Path: {result.Path}");
+                    Debug.Log($"   Hash: {result.Hash}");
                     
                     // Handle the picked file
                     OnFilePickedSuccess(result);
@@ -58,8 +61,8 @@ namespace ElipseTechnology.Examples
                 else
                 {
                     // Error or cancelled
-                    Debug.LogWarning($"❌ File picker failed: {result.errorCode}");
-                    Debug.LogWarning($"   Message: {result.errorMessage}");
+                    Debug.LogWarning($"❌ MediaService failed: {result.ErrorCode}");
+                    Debug.LogWarning($"   Message: {result.ErrorMessage}");
                     
                     // Handle the error
                     OnFilePickedError(result);
@@ -70,7 +73,7 @@ namespace ElipseTechnology.Examples
         /// <summary>
         /// Called when file is picked successfully
         /// </summary>
-        void OnFilePickedSuccess(ElipseTechnology.Utils.FileResult result)
+        void OnFilePickedSuccess(MediaResult result)
         {
             // Add your file handling logic here
             // Example: Load image, read text file, etc.
@@ -90,9 +93,9 @@ namespace ElipseTechnology.Examples
         /// <summary>
         /// Called when file picker fails or is cancelled
         /// </summary>
-        void OnFilePickedError(ElipseTechnology.Utils.FileResult result)
+        void OnFilePickedError(MediaResult result)
         {
-            switch (result.errorCode)
+            switch (result.ErrorCode)
             {
                 case "CANCELLED":
                     Debug.Log("User cancelled file selection");
@@ -111,7 +114,7 @@ namespace ElipseTechnology.Examples
                     break;
                     
                 default:
-                    Debug.LogError($"Unknown error: {result.errorCode}");
+                    Debug.LogError($"Unknown error: {result.ErrorCode}");
                     break;
             }
         }
@@ -120,19 +123,124 @@ namespace ElipseTechnology.Examples
         /// Example: Quick pick different file types
         /// </summary>
         [ContextMenu("Pick Image")]
-        public void PickImage() => FilePicker.Instance.PickImage(result => Debug.Log($"Image: {result.name}"));
+        public void PickImage() => ServiceBridge.Services.Media.PickDocument(
+            new DocumentRequest { MimeTypes = new[] { "image/*" } }, 
+            result => Debug.Log($"Image: {result.Name}"));
         
         [ContextMenu("Pick Video")]
-        public void PickVideo() => FilePicker.Instance.PickVideo(result => Debug.Log($"Video: {result.name}"));
+        public void PickVideo() => ServiceBridge.Services.Media.PickDocument(
+            new DocumentRequest { MimeTypes = new[] { "video/*" } }, 
+            result => Debug.Log($"Video: {result.Name}"));
         
         [ContextMenu("Pick Audio")]
-        public void PickAudio() => FilePicker.Instance.PickAudio(result => Debug.Log($"Audio: {result.name}"));
+        public void PickAudio() => ServiceBridge.Services.Media.PickDocument(
+            new DocumentRequest { MimeTypes = new[] { "audio/*" } }, 
+            result => Debug.Log($"Audio: {result.Name}"));
         
         [ContextMenu("Pick Document")]
-        public void PickDocument() => FilePicker.Instance.PickDocument(result => Debug.Log($"Document: {result.name}"));
+        public void PickDocument() => ServiceBridge.Services.Media.PickDocument(
+            new DocumentRequest { MimeTypes = new[] { "application/*", "text/*" } }, 
+            result => Debug.Log($"Document: {result.Name}"));
         
         [ContextMenu("Pick PDF")]
-        public void PickPDF() => FilePicker.Instance.PickPDF(result => Debug.Log($"PDF: {result.name}"));
+        public void PickPDF() => ServiceBridge.Services.Media.PickDocument(
+            new DocumentRequest { MimeTypes = new[] { "application/pdf" } }, 
+            result => Debug.Log($"PDF: {result.Name}"));
+
+        [ContextMenu("Pick Multiple Images")]
+        public void PickMultipleImages() => ServiceBridge.Services.Media.PickMultipleDocuments(
+            new MultiDocumentRequest { MimeTypes = new[] { "image/*" }, MaxFiles = 5, AllowMixedTypes = false }, 
+            results => Debug.Log($"Selected {results.Length} images"));
+
+        [ContextMenu("Pick Multiple Files")]
+        public void PickMultipleFiles() => ServiceBridge.Services.Media.PickMultipleDocuments(
+            new MultiDocumentRequest { MimeTypes = new[] { "*/*" }, MaxFiles = 10, AllowMixedTypes = true }, 
+            results => {
+                Debug.Log($"Selected {results.Length} files:");
+                foreach (var result in results)
+                {
+                    if (result.Success)
+                        Debug.Log($"  ✅ {result.Name} ({result.Size} bytes)");
+                    else
+                        Debug.Log($"  ❌ Error: {result.ErrorCode}");
+                }
+            });
+
+        [ContextMenu("Pick Image with Metadata")]
+        public void PickImageWithMetadata()
+        {
+            var request = new DocumentRequest 
+            { 
+                MimeTypes = new[] { "image/*" },
+                GenerateThumbnails = true,
+                ExtractMetadata = true,
+                ThumbnailSize = ThumbnailSize.Large
+            };
+            
+            ServiceBridge.Services.Media.PickDocument(request, (result) =>
+            {
+                if (result.Success)
+                {
+                    Debug.Log($"✅ Image picked: {result.Name}");
+                    Debug.Log($"   Size: {result.Size} bytes");
+                    if (!string.IsNullOrEmpty(result.ThumbnailPath))
+                        Debug.Log($"   Thumbnail: {result.ThumbnailPath}");
+                    if (result.Metadata != null)
+                    {
+                        Debug.Log($"   Dimensions: {result.Metadata.Width}x{result.Metadata.Height}");
+                        Debug.Log($"   Camera: {result.Metadata.CameraModel}");
+                        Debug.Log($"   Date: {result.Metadata.DateTaken}");
+                    }
+                }
+                else
+                {
+                    Debug.LogError($"❌ Error: {result.ErrorCode}");
+                }
+            }, (progress) =>
+            {
+                Debug.Log($"Progress: {progress.CurrentOperation} - {progress.Progress:P}");
+            });
+        }
+
+        [ContextMenu("Pick Video with Thumbnail")]
+        public void PickVideoWithThumbnail()
+        {
+            var request = new DocumentRequest 
+            { 
+                MimeTypes = new[] { "video/*" },
+                GenerateThumbnails = true,
+                ExtractMetadata = true,
+                ThumbnailSize = ThumbnailSize.Medium
+            };
+            
+            ServiceBridge.Services.Media.PickDocument(request, (result) =>
+            {
+                if (result.Success)
+                {
+                    Debug.Log($"✅ Video picked: {result.Name}");
+                    if (!string.IsNullOrEmpty(result.ThumbnailPath))
+                        Debug.Log($"   Thumbnail generated: {result.ThumbnailPath}");
+                    if (result.Metadata != null)
+                    {
+                        Debug.Log($"   Duration: {result.Metadata.Duration}");
+                        Debug.Log($"   Resolution: {result.Metadata.Width}x{result.Metadata.Height}");
+                    }
+                }
+            });
+        }
+
+        /// <summary>
+        /// Example: Camera operations
+        /// </summary>
+        [ContextMenu("Capture Photo")]
+        public void CapturePhoto() => ServiceBridge.Services.Media.CapturePhoto(
+            new PhotoCaptureRequest { Quality = PhotoQuality.High, CameraFacing = CameraFacing.Back }, 
+            result => Debug.Log($"Photo: {result.Name}"));
+        
+        [ContextMenu("Capture Video")]
+        public void CaptureVideo() => ServiceBridge.Services.Media.CaptureVideo(
+            new VideoCaptureRequest { Quality = VideoQuality.HD, MaxDurationSeconds = 30 }, 
+            result => Debug.Log($"Video: {result.Name}"));
 
         /// <summary>
         /// Cleanup temporary files when done
@@ -140,7 +248,7 @@ namespace ElipseTechnology.Examples
         void OnDestroy()
         {
             // Always cleanup when destroying the component
-            FilePicker.Instance?.Cleanup();
+            ServiceBridge.Services.Media?.Cleanup();
         }
 
         /// <summary>

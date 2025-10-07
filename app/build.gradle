@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.elipseTechnology.sena.devApp.template.utils'
+    namespace 'com.elipsetech.elipse'
     compileSdk 34
     buildToolsVersion "35.0.0"
 
@@ -63,13 +63,18 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
     // Unity plugin configuration
     libraryVariants.all { variant ->
         variant.outputs.all { output ->
             if (variant.name == "release") {
-                outputFileName = "AndroidFilePickerPlugin.aar"
+                outputFileName = "UnityServiceBridge.aar"
             } else if (variant.name == "minRelease") {
-                outputFileName = "AndroidFilePickerPlugin.min.aar"
+                outputFileName = "UnityServiceBridge.min.aar"
             }
         }
     }

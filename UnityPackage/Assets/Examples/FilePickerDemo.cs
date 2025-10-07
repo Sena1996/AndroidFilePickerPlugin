@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
+using UnityServiceBridge.Core;
 
-namespace ElipseTechnology.Demo
+namespace UnityServiceBridge.Examples
 {
     /// <summary>
-    /// Complete File Picker Demo with UI
+    /// Complete MediaService Demo with UI
+    /// Demonstrates UnityServiceBridge MediaService functionality
     /// Attach this script to a GameObject with Canvas
     /// </summary>
     public class FilePickerDemo : MonoBehaviour
@@ -17,11 +19,17 @@ namespace ElipseTechnology.Demo
         public Button pickAudioButton;
         public Button pickDocumentButton;
         public Button pickPDFButton;
+        public Button pickMultipleImagesButton;
+        public Button pickMultipleFilesButton;
+        public Button capturePhotoButton;
+        public Button captureVideoButton;
         public Button cleanupButton;
         
         [Header("Result Display")]
         public Text resultText;
         public Text statusText;
+        public Slider progressSlider;
+        public Text progressText;
 
         void Start()
         {
@@ -38,52 +46,184 @@ namespace ElipseTechnology.Demo
 
             // Setup button listeners
             pickAnyFileButton?.onClick.AddListener(() => PickFile("*/*", "Any File"));
-            pickImageButton?.onClick.AddListener(() => FilePicker.Instance.PickImage(OnFileResult));
-            pickVideoButton?.onClick.AddListener(() => FilePicker.Instance.PickVideo(OnFileResult));
-            pickAudioButton?.onClick.AddListener(() => FilePicker.Instance.PickAudio(OnFileResult));
-            pickDocumentButton?.onClick.AddListener(() => FilePicker.Instance.PickDocument(OnFileResult));
-            pickPDFButton?.onClick.AddListener(() => FilePicker.Instance.PickPDF(OnFileResult));
+            pickImageButton?.onClick.AddListener(() => PickDocument(new DocumentRequest { MimeTypes = new[] { "image/*" } }, "Image"));
+            pickVideoButton?.onClick.AddListener(() => PickDocument(new DocumentRequest { MimeTypes = new[] { "video/*" } }, "Video"));
+            pickAudioButton?.onClick.AddListener(() => PickDocument(new DocumentRequest { MimeTypes = new[] { "audio/*" } }, "Audio"));
+            pickDocumentButton?.onClick.AddListener(() => PickDocument(new DocumentRequest { MimeTypes = new[] { "application/*", "text/*" } }, "Document"));
+            pickPDFButton?.onClick.AddListener(() => PickDocument(new DocumentRequest { MimeTypes = new[] { "application/pdf" } }, "PDF"));
+            pickMultipleImagesButton?.onClick.AddListener(() => PickMultipleDocuments(new MultiDocumentRequest { MimeTypes = new[] { "image/*" }, MaxFiles = 5 }, "Multiple Images"));
+            pickMultipleFilesButton?.onClick.AddListener(() => PickMultipleDocuments(new MultiDocumentRequest { MimeTypes = new[] { "*/*" }, MaxFiles = 10, AllowMixedTypes = true }, "Multiple Files"));
+            capturePhotoButton?.onClick.AddListener(() => CapturePhoto());
+            captureVideoButton?.onClick.AddListener(() => CaptureVideo());
             cleanupButton?.onClick.AddListener(() => {
-                FilePicker.Instance.Cleanup();
+                ServiceBridge.Services.Media.Cleanup();
                 ShowStatus("Cleanup completed");
             });
 
-            ShowStatus("File Picker Demo Ready");
+            ShowStatus("MediaService Demo Ready");
         }
 
         void PickFile(string mimeType, string description)
         {
             ShowStatus($"Picking {description}...");
-            FilePicker.Instance.PickFile(mimeType, OnFileResult);
+            var request = new DocumentRequest { MimeTypes = new[] { mimeType } };
+            ServiceBridge.Services.Media.PickDocument(request, OnFileResult);
         }
 
-        void OnFileResult(ElipseTechnology.Utils.FileResult result)
+        void PickDocument(DocumentRequest request, string description)
         {
-            if (result.success)
+            ShowStatus($"Picking {description}...");
+            ShowProgress(0f, "Initializing...");
+            ServiceBridge.Services.Media.PickDocument(request, OnFileResult, OnProgressUpdate);
+        }
+
+        void PickMultipleDocuments(MultiDocumentRequest request, string description)
+        {
+            ShowStatus($"Picking {description}...");
+            ServiceBridge.Services.Media.PickMultipleDocuments(request, OnMultipleFileResult);
+        }
+
+        void CapturePhoto()
+        {
+            ShowStatus("Capturing photo...");
+            var request = new PhotoCaptureRequest
+            {
+                Quality = PhotoQuality.High,
+                CameraFacing = CameraFacing.Back,
+                SaveToGallery = false
+            };
+            ServiceBridge.Services.Media.CapturePhoto(request, OnFileResult);
+        }
+
+        void CaptureVideo()
+        {
+            ShowStatus("Capturing video...");
+            var request = new VideoCaptureRequest
+            {
+                Quality = VideoQuality.HD,
+                MaxDurationSeconds = 60,
+                CameraFacing = CameraFacing.Back,
+                SaveToGallery = false
+            };
+            ServiceBridge.Services.Media.CaptureVideo(request, OnFileResult);
+        }
+
+        void OnFileResult(MediaResult result)
+        {
+            HideProgress();
+            
+            if (result.Success)
             {
                 string resultInfo = $"✅ SUCCESS\n" +
-                                  $"📁 Name: {result.name}\n" +
-                                  $"📏 Size: {FormatFileSize(result.size)}\n" +
-                                  $"📍 Path: {result.path}\n" +
-                                  $"🔐 Hash: {result.hash?.Substring(0, 16)}...\n" +
-                                  $"⏰ Time: {FormatTimestamp(result.timestamp)}";
+                                  $"📁 Name: {result.Name}\n" +
+                                  $"📏 Size: {FormatFileSize(result.Size)}\n" +
+                                  $"📍 Path: {result.Path}\n" +
+                                  $"🔐 Hash: {result.Hash?.Substring(0, 16)}...\n" +
+                                  $"⏰ Time: {result.Timestamp.ToString("HH:mm:ss")}";
+
+                // Add thumbnail info if available
+                if (!string.IsNullOrEmpty(result.ThumbnailPath))
+                    resultInfo += $"\n🖼️ Thumbnail: Available";
+
+                // Add metadata info if available
+                if (result.Metadata != null)
+                {
+                    if (result.Metadata.Width > 0 && result.Metadata.Height > 0)
+                        resultInfo += $"\n📐 Dimensions: {result.Metadata.Width}x{result.Metadata.Height}";
+                    if (!string.IsNullOrEmpty(result.Metadata.CameraModel))
+                        resultInfo += $"\n📷 Camera: {result.Metadata.CameraModel}";
+                    if (result.Metadata.Duration.TotalSeconds > 0)
+                        resultInfo += $"\n⏱️ Duration: {result.Metadata.Duration:mm\\:ss}";
+                }
                 
                 ShowResult(resultInfo);
-                ShowStatus($"File picked: {result.name}");
+                ShowStatus($"File picked: {result.Name}");
                 
-                Debug.Log($"File picked successfully: {result.name} ({FormatFileSize(result.size)})");
+                Debug.Log($"File picked successfully: {result.Name} ({FormatFileSize(result.Size)})");
             }
             else
             {
                 string errorInfo = $"❌ ERROR\n" +
-                                 $"Code: {result.errorCode}\n" +
-                                 $"Message: {result.errorMessage}";
+                                 $"Code: {result.ErrorCode}\n" +
+                                 $"Message: {result.ErrorMessage}";
                 
                 ShowResult(errorInfo);
-                ShowStatus($"Error: {result.errorCode}");
+                ShowStatus($"Error: {result.ErrorCode}");
                 
-                Debug.LogWarning($"File picker error: {result.errorCode} - {result.errorMessage}");
+                Debug.LogWarning($"MediaService error: {result.ErrorCode} - {result.ErrorMessage}");
             }
+        }
+
+        void OnMultipleFileResult(MediaResult[] results)
+        {
+            HideProgress();
+            
+            if (results != null && results.Length > 0 && results[0].Success)
+            {
+                string resultInfo = $"✅ MULTIPLE FILES SUCCESS\n" +
+                                  $"📁 Count: {results.Length} files\n";
+                
+                long totalSize = 0;
+                foreach (var result in results)
+                {
+                    if (result.Success)
+                    {
+                        totalSize += result.Size;
+                        resultInfo += $"  • {result.Name} ({FormatFileSize(result.Size)})\n";
+                        if (!string.IsNullOrEmpty(result.ThumbnailPath))
+                            resultInfo += $"    🖼️ Thumbnail available\n";
+                    }
+                }
+                
+                resultInfo += $"📏 Total Size: {FormatFileSize(totalSize)}";
+                
+                ShowResult(resultInfo);
+                ShowStatus($"Multiple files picked: {results.Length} files");
+                
+                Debug.Log($"Multiple files picked successfully: {results.Length} files, total size: {FormatFileSize(totalSize)}");
+            }
+            else
+            {
+                var errorResult = results?[0] ?? new MediaResult { ErrorCode = "UNKNOWN", ErrorMessage = "Unknown error" };
+                string errorInfo = $"❌ MULTIPLE FILES ERROR\n" +
+                                 $"Code: {errorResult.ErrorCode}\n" +
+                                 $"Message: {errorResult.ErrorMessage}";
+                
+                ShowResult(errorInfo);
+                ShowStatus($"Error: {errorResult.ErrorCode}");
+                
+                Debug.LogWarning($"MediaService multiple files error: {errorResult.ErrorCode} - {errorResult.ErrorMessage}");
+            }
+        }
+
+        void OnProgressUpdate(MediaProgress progress)
+        {
+            ShowProgress(progress.Progress, $"{progress.CurrentOperation} - {progress.CurrentFileName}");
+            Debug.Log($"Progress: {progress.CurrentOperation} ({progress.Progress:P})");
+        }
+
+        void ShowProgress(float progress, string operation)
+        {
+            if (progressSlider != null)
+            {
+                progressSlider.gameObject.SetActive(true);
+                progressSlider.value = progress;
+            }
+            
+            if (progressText != null)
+            {
+                progressText.gameObject.SetActive(true);
+                progressText.text = $"{operation} - {progress:P}";
+            }
+        }
+
+        void HideProgress()
+        {
+            if (progressSlider != null)
+                progressSlider.gameObject.SetActive(false);
+            
+            if (progressText != null)
+                progressText.gameObject.SetActive(false);
         }
 
         void ShowResult(string text)
@@ -110,12 +250,6 @@ namespace ElipseTechnology.Demo
             return $"{bytes / (1024f * 1024f * 1024f):F1} GB";
         }
 
-        string FormatTimestamp(long timestamp)
-        {
-            var dateTime = new System.DateTime(1970, 1, 1, 0, 0, 0, 0, System.DateTimeKind.Utc);
-            dateTime = dateTime.AddMilliseconds(timestamp);
-            return dateTime.ToLocalTime().ToString("HH:mm:ss");
-        }
 
         /// <summary>
         /// Creates a simple demo UI programmatically
@@ -130,7 +264,7 @@ namespace ElipseTechnology.Demo
         void OnDestroy()
         {
             // Cleanup when demo is destroyed
-            FilePicker.Instance?.Cleanup();
+            ServiceBridge.Services.Media?.Cleanup();
         }
     }
 }

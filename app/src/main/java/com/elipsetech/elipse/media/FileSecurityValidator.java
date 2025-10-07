@@ -1,8 +1,8 @@
-package com.elipseTechnology.sena.devApp.template.utils.filepicker;
+package com.elipsetech.elipse.media;
 
 import android.content.Context;
 import android.util.Log;
-import com.elipseTechnology.sena.devApp.template.utils.core.SecurityConfig;
+import com.elipsetech.elipse.core.SecurityConfig;
 
 import java.io.File;
 import java.io.FileInputStream;

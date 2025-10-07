@@ -1,20 +1,20 @@
 {
-  "name": "com.elipsetechnology.utils.filepicker",
-  "displayName": "Elipse Technology - File Picker Utils",
-  "version": "1.0.0",
+  "name": "com.elipsetech.elipse",
+  "displayName": "UnityServiceBridge - Enterprise Services",
+  "version": "2.0.0",
   "unity": "2020.3",
-  "description": "Secure file picker plugin for Unity Android apps with enterprise-grade security features. Supports image, video, audio, and document selection with advanced validation.",
-  "keywords": ["android", "filepicker", "security", "mobile", "utils"],
+  "description": "Comprehensive Unity plugin providing media operations, authentication, and cloud services with enterprise-grade security. Features modular service architecture for independent development and deployment.",
+  "keywords": ["android", "services", "media", "security", "mobile", "enterprise", "bridge"],
   "category": "Mobile",
   "author": {
     "name": "Elipse Technology",
-    "url": "https://github.com/elipsetechnology"
+    "url": "https://github.com/elipsetech"
   },
   "dependencies": {},
   "samples": [
     {
-      "displayName": "File Picker Examples",
-      "description": "Complete examples showing file picker usage",
+      "displayName": "UnityServiceBridge Examples",
+      "description": "Complete examples showing MediaService and future services usage",
       "path": "Assets/Examples"
     }
   ]

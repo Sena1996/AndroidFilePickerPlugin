@@ -7,7 +7,7 @@ This folder contains the Android-specific files required for the File Picker plu
 ### AndroidFilePickerPlugin.aar
 **Type:** Android Archive Library  
 **Purpose:** Compiled Android plugin containing the file picker implementation  
-**Package:** `com.elipseTechnology.sena.devApp.template.utils`
+**Package:** `com.elipsetech.elipse`
 
 **Contents:**
 - `SecureFilePicker.java` - Main file picker class
@@ -58,7 +58,7 @@ AndroidFilePickerPlugin.aar
 
 ### Package Hierarchy
 ```
-com.elipseTechnology.sena.devApp.template.utils
+com.elipsetech.elipse
 ├── core/                                - Shared components
 │   ├── CryptoManager                    - File hashing utilities
 │   └── SecurityConfig                   - Security constants
@@ -104,7 +104,7 @@ Ensure these settings for proper integration:
 ### ProGuard/R8 Compatibility
 The plugin includes ProGuard rules to prevent code obfuscation issues:
 ```
--keep class com.elipseTechnology.sena.devApp.template.utils.** { *; }
+-keep class com.elipsetech.elipse.** { *; }
 -keep class com.unity3d.player.** { *; }
 ```
 
@@ -151,7 +151,7 @@ The plugin includes ProGuard rules to prevent code obfuscation issues:
 - **Plugin Version:** 1.0.0
 - **Build Date:** Latest
 - **Compatibility:** Unity 2020.3+ / Android 6.0+
-- **Package:** com.elipseTechnology.sena.devApp.template.utils
+- **Package:** com.elipsetech.elipse
 
 ---
 

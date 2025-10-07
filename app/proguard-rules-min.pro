@@ -1,4 +1,4 @@
-# Minimal ProGuard Rules for AndroidFilePickerPlugin.min.app
+# Minimal ProGuard Rules for UnityServiceBridge.min.aar
 # Maximum compression and obfuscation for Unity integration
 
 #============================================
@@ -10,14 +10,15 @@
 # Core Plugin Classes (Unity Entry Points)
 #============================================
 # Only keep the essential public methods that Unity calls
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
-    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
-    public void pickFile(java.lang.String, java.lang.String, java.lang.String);
+-keep class com.elipsetech.elipse.media.MediaServiceBridge {
+    public static com.elipsetech.elipse.media.MediaServiceBridge getInstance();
+    public void pickDocument(java.lang.String, java.lang.String, java.lang.String);
     public void cleanup();
+    public java.lang.String getBridgeInfo();
 }
 
 # Keep only essential permission methods
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager {
+-keep class com.elipsetech.elipse.media.PermissionManager {
     public static void onRequestPermissionsResult(int, java.lang.String[], int[]);
 }
 
@@ -66,7 +67,7 @@
 }
 
 # Remove our debug logging
--assumenosideeffects class com.elipseTechnology.sena.devApp.template.utils.** {
+-assumenosideeffects class com.elipsetech.elipse.** {
     *** log*(...);
     *** debug*(...);
 }
@@ -120,7 +121,7 @@
 #============================================
 # Warnings Suppression  
 #============================================
--dontwarn com.elipseTechnology.sena.devApp.template.utils.**
+-dontwarn com.elipsetech.elipse.**
 -dontwarn com.unity3d.player.**
 -dontwarn org.json.**
 -dontwarn android.**
@@ -131,7 +132,7 @@
 # Final Safety (Essential Unity Methods)
 #============================================
 # Ensure Unity can still call our methods
--keepclassmembers class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
+-keepclassmembers class com.elipsetech.elipse.media.MediaServiceBridge {
     public void processSelectedFile(android.net.Uri);
 }
 

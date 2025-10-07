@@ -2,9 +2,13 @@
 # These rules will be applied to any app that uses this library
 
 # Keep our public API
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
-    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
-    public void pickFile(java.lang.String, java.lang.String, java.lang.String);
+-keep class com.elipsetech.elipse.media.MediaServiceBridge {
+    public static com.elipsetech.elipse.media.MediaServiceBridge getInstance();
+    public void pickDocument(java.lang.String, java.lang.String, java.lang.String);
+    public void pickDocumentWithOptions(java.lang.String, java.lang.String, java.lang.String, boolean, boolean, int);
+    public void pickMultipleDocuments(java.lang.String, java.lang.String, java.lang.String[], int, long, boolean);
+    public void capturePhoto(java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean);
+    public void captureVideo(java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean);
     public void cleanup();
 }
 

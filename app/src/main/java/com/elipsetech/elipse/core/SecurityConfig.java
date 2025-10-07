@@ -1,4 +1,4 @@
-package com.elipseTechnology.sena.devApp.template.utils.core;
+package com.elipsetech.elipse.core;
 
 /**
  * Security configuration constants
@@ -9,8 +9,8 @@ public class SecurityConfig {
     // Maximum file size (100MB)
     public static final long MAX_FILE_SIZE = 100L * 1024L * 1024L;
 
-    // Temporary file retention time (24 hours)
-    public static final long FILE_RETENTION_TIME = 24L * 60L * 60L * 1000L;
+    // Temporary file retention time (1 hour for privacy compliance)
+    public static final long FILE_RETENTION_TIME = 1L * 60L * 60L * 1000L;
 
     // Allowed MIME types for upload
     public static final String[] ALLOWED_MIME_TYPES = {
@@ -37,7 +37,17 @@ public class SecurityConfig {
             ".com", ".scr", ".msi", ".dmg", ".app"
     };
 
+    // Privacy and data protection
+    public static final boolean ENABLE_DEBUG_LOGGING = false; // MUST be false for production
+    public static final boolean ENABLE_FILE_PATH_LOGGING = false; // Privacy protection
+    public static final boolean ENABLE_URI_LOGGING = false; // Privacy protection
+    
     // App configuration
-    public static final String APP_NAME = "ElipseFilePicker";
+    public static final String APP_NAME = "UnityServiceBridge";
     public static final String APP_VERSION = "1.0.0";
+    
+    // Google Play policy compliance flags
+    public static final boolean GDPR_COMPLIANT = true;
+    public static final boolean COPPA_COMPLIANT = true;
+    public static final boolean NO_NETWORK_ACCESS = true; // This plugin does NOT access network
 }

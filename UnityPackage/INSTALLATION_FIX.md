@@ -1,6 +1,6 @@
 # Unity Installation Fix
 
-## ❌ Error: Cannot convert from 'FilePicker.FileResult' to 'ElipseTechnology.Utils.FileResult'
+## ❌ Error: Cannot convert from 'FilePicker.FileResult' to 'UnityServiceBridge.Services.Media.FileResult'
 
 ### Root Cause
 The error indicates that Unity is finding conflicting `FileResult` class definitions, likely due to incorrect file placement or duplicate files.
@@ -32,7 +32,7 @@ Assets/Examples/FilePicker*         ← DELETE any old file picker files
    ├── Plugins/Android/
    │   ├── AndroidFilePickerPlugin.aar
    │   └── AndroidManifest.xml
-   ├── Scripts/ElipseTechnology/
+   ├── Scripts/UnityServiceBridge/
    │   └── FilePicker.cs
    └── Examples/
        ├── QuickStartExample.cs
@@ -48,7 +48,7 @@ Check that these files exist with correct namespaces:
 using System;
 using UnityEngine;
 
-namespace ElipseTechnology.Utils
+namespace UnityServiceBridge.Services.Media
 {
     public class FilePicker : MonoBehaviour
     // ...
@@ -57,9 +57,9 @@ namespace ElipseTechnology.Utils
 **Example files** should start with:
 ```csharp
 using UnityEngine;
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
 
-namespace ElipseTechnology.Examples
+namespace UnityServiceBridge.Examples
 {
     // ...
 ```
@@ -74,7 +74,7 @@ The following namespace issues have been resolved:
    void OnFilePickedSuccess(FileResult result)
    
    // ✅ Fixed 
-   void OnFilePickedSuccess(ElipseTechnology.Utils.FileResult result)
+   void OnFilePickedSuccess(UnityServiceBridge.Services.Media.FileResult result)
    ```
 
 2. **QuickStartExample.cs:93**
@@ -83,7 +83,7 @@ The following namespace issues have been resolved:
    void OnFilePickedError(FileResult result)
    
    // ✅ Fixed
-   void OnFilePickedError(ElipseTechnology.Utils.FileResult result)  
+   void OnFilePickedError(UnityServiceBridge.Services.Media.FileResult result)  
    ```
 
 3. **FilePickerDemo.cs:60**
@@ -92,7 +92,7 @@ The following namespace issues have been resolved:
    void OnFileResult(FileResult result)
    
    // ✅ Fixed
-   void OnFileResult(ElipseTechnology.Utils.FileResult result)
+   void OnFileResult(UnityServiceBridge.Services.Media.FileResult result)
    ```
 
 ### 🔧 Quick Test After Fix

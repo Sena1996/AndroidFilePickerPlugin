@@ -22,7 +22,7 @@ This folder contains complete examples showing how to use the File Picker plugin
 
 **Code Example:**
 ```csharp
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
 
 public class QuickStartExample : MonoBehaviour 
 {

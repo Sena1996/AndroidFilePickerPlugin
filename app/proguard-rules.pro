@@ -1,6 +1,6 @@
-# AndroidFilePickerPlugin ProGuard Rules
+# UnityServiceBridge ProGuard Rules  
 # Created by Elipse
-# Version 1.0.1 - Fixed method signatures
+# Version 2.0.0 - UnityServiceBridge architecture
 
 #============================================
 # Unity Specific Rules
@@ -15,79 +15,141 @@
 #============================================
 # Our Plugin Classes (CRITICAL - Unity calls these)
 #============================================
-# Keep all public classes in our package
--keep public class com.elipseTechnology.sena.devApp.template.utils.** {
+# Keep all public classes in our package  
+-keep public class com.elipsetech.elipse.** {
     public *;
     protected *;
 }
 
 # Specifically keep our main entry point with EXACT method signatures
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
-    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
-    public void pickFile(java.lang.String, java.lang.String, java.lang.String);
+-keep class com.elipsetech.elipse.media.MediaServiceBridge {
+    public static com.elipsetech.elipse.media.MediaServiceBridge getInstance();
+    public void pickDocument(java.lang.String, java.lang.String, java.lang.String);
+    public void pickDocumentWithOptions(java.lang.String, java.lang.String, java.lang.String, boolean, boolean, int);
+    public void pickMultipleDocuments(java.lang.String, java.lang.String, java.lang.String[], int, long, boolean);
     public void processSelectedFile(android.net.Uri);
+    public void capturePhoto(java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean);
+    public void captureVideo(java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean);
+    public void sendCameraResult(java.lang.String, java.lang.String, java.io.File);
+    public void sendCameraError(java.lang.String, java.lang.String, java.lang.String, java.lang.String);
+    public void sendMultipleFileResults(java.lang.String, java.lang.String, org.json.JSONArray);
     public void cleanup();
+    public java.lang.String getBridgeInfo();
 }
 
 # Keep PermissionManager with EXACT method signatures
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager {
+-keep class com.elipsetech.elipse.media.PermissionManager {
     public <init>(android.content.Context);
-    public void requestPermission(java.lang.String, java.lang.String, com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager$PermissionCallback);
+    public void requestPermission(java.lang.String, java.lang.String, com.elipsetech.elipse.media.PermissionManager$PermissionCallback);
     public static void onRequestPermissionsResult(int, java.lang.String[], int[]);
     public boolean isPermissionPermanentlyDenied(java.lang.String);
     public void openAppSettings();
 }
 
 # Keep PermissionCallback interface
--keep interface com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager$PermissionCallback {
+-keep interface com.elipsetech.elipse.media.PermissionManager$PermissionCallback {
     void onResult(boolean);
 }
 
-# Keep FilePickerFragment with EXACT methods
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.FilePickerFragment {
+# Keep MediaPickerFragment with EXACT methods
+-keep class com.elipsetech.elipse.media.MediaPickerFragment {
     public <init>();
-    public void setFilePicker(com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker);
-    public void setIntent(android.content.Intent);
+    public void setMediaServiceBridge(com.elipsetech.elipse.media.MediaServiceBridge);
+    public void setPickerIntent(android.content.Intent);
+    public void onCreate(android.os.Bundle);
+    public void onActivityResult(int, int, android.content.Intent);
+}
+
+# Keep CameraManager with EXACT methods
+-keep class com.elipsetech.elipse.media.CameraManager {
+    public <init>(android.content.Context, android.app.Activity);
+    public void capturePhoto(java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean);
+    public void captureVideo(java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, boolean);
+    public void processCameraResult(int, int, android.content.Intent, java.lang.String, java.lang.String);
+    public void cleanup();
+}
+
+# Keep CameraFragment with EXACT methods
+-keep class com.elipsetech.elipse.media.CameraFragment {
+    public <init>();
+    public void setCameraManager(com.elipsetech.elipse.media.CameraManager);
+    public void setCameraIntent(android.content.Intent);
+    public void setOperationType(java.lang.String);
+    public void setGameObjectAndCallback(java.lang.String, java.lang.String);
     public void onCreate(android.os.Bundle);
     public void onActivityResult(int, int, android.content.Intent);
 }
 
 # Keep FileSecurityValidator with EXACT methods
--keep class com.elipseTechnology.sena.devApp.template.utils.filepicker.FileSecurityValidator {
+-keep class com.elipsetech.elipse.media.FileSecurityValidator {
     public <init>(android.content.Context);
     public boolean validateFile(java.io.File);
     public java.lang.String getMimeType(java.io.File);
 }
 
 # Keep CryptoManager with EXACT methods
--keep class com.elipseTechnology.sena.devApp.template.utils.core.CryptoManager {
+-keep class com.elipsetech.elipse.core.CryptoManager {
     public <init>(android.content.Context);
     public java.lang.String computeFileHash(java.io.File);
     public java.lang.String generateFileId();
 }
 
 # Keep SecurityConfig constants
--keep class com.elipseTechnology.sena.devApp.template.utils.core.SecurityConfig {
+-keep class com.elipsetech.elipse.core.SecurityConfig {
     public static final long MAX_FILE_SIZE;
     public static final long FILE_RETENTION_TIME;
     public static final java.lang.String[] ALLOWED_MIME_TYPES;
     public static final java.lang.String[] BLOCKED_EXTENSIONS;
     public static final java.lang.String APP_NAME;
     public static final java.lang.String APP_VERSION;
+    public static final boolean ENABLE_DEBUG_LOGGING;
+    public static final boolean ENABLE_FILE_PATH_LOGGING;
+    public static final boolean ENABLE_URI_LOGGING;
+    public static final boolean GDPR_COMPLIANT;
+    public static final boolean COPPA_COMPLIANT;
+    public static final boolean NO_NETWORK_ACCESS;
+}
+
+# Keep MultipleFilePicker with EXACT methods
+-keep class com.elipsetech.elipse.media.MultipleFilePicker {
+    public <init>(android.content.Context, android.app.Activity);
+    public void pickMultipleFiles(java.lang.String, java.lang.String, java.lang.String[], int, long, boolean);
+    public void processMultipleFileResult(int, int, android.content.Intent);
+    public void cleanup();
+}
+
+# Keep MultipleFilePickerFragment with EXACT methods
+-keep class com.elipsetech.elipse.media.MultipleFilePickerFragment {
+    public <init>();
+    public void setMultipleFilePicker(com.elipsetech.elipse.media.MultipleFilePicker);
+    public void setPickerIntent(android.content.Intent);
+    public void onCreate(android.os.Bundle);
+    public void onActivityResult(int, int, android.content.Intent);
+}
+
+# Keep MediaProcessor with EXACT methods
+-keep class com.elipsetech.elipse.media.MediaProcessor {
+    public <init>(android.content.Context);
+    public java.lang.String generateImageThumbnail(java.io.File, int);
+    public java.lang.String generateVideoThumbnail(java.io.File, int);
+    public java.lang.String extractImageMetadata(java.io.File);
+    public java.lang.String extractVideoMetadata(java.io.File);
+    public java.lang.String extractBasicMetadata(java.io.File);
+    public void cleanupThumbnails();
 }
 
 #============================================
 # Alternative: Using wildcards correctly
 #============================================
 # If you prefer wildcards, use them like this:
--keepclassmembers class com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker {
-    public static com.elipseTechnology.sena.devApp.template.utils.filepicker.SecureFilePicker getInstance();
-    public void pickFile(...);
+-keepclassmembers class com.elipsetech.elipse.media.MediaServiceBridge {
+    public static com.elipsetech.elipse.media.MediaServiceBridge getInstance();
+    public void pickDocument(...);
     public void processSelectedFile(...);
     public void cleanup();
 }
 
--keepclassmembers class com.elipseTechnology.sena.devApp.template.utils.filepicker.PermissionManager {
+-keepclassmembers class com.elipsetech.elipse.media.PermissionManager {
     public static void onRequestPermissionsResult(...);
 }
 
@@ -230,7 +292,7 @@
 # Warnings Suppression
 #============================================
 # Ignore warnings about missing classes (if any)
--dontwarn com.elipseTechnology.sena.devApp.template.utils.**
+-dontwarn com.elipsetech.elipse.**
 -dontwarn com.unity3d.player.**
 -dontwarn org.json.**
 
@@ -249,4 +311,4 @@
 # Final Safety Net (for testing)
 #============================================
 # Uncomment this if you have issues to keep everything
-# -keep class com.elipseTechnology.sena.devApp.template.utils.** { *; }
+# -keep class com.elipsetech.elipse.** { *; }

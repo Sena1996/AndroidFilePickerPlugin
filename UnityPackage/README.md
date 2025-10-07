@@ -2,7 +2,7 @@
 
 A secure, enterprise-grade file picker plugin for Unity Android applications.
 
-**Package:** `com.elipseTechnology.sena.devApp.template.utils`  
+**Package:** `com.elipsetech.elipse`  
 **Unity Version:** 2020.3 or higher  
 **Android API:** 23+ (Android 6.0+)
 
@@ -20,7 +20,7 @@ A secure, enterprise-grade file picker plugin for Unity Android applications.
    ├── Plugins/Android/
    │   ├── AndroidFilePickerPlugin.aar
    │   └── AndroidManifest.xml
-   ├── Scripts/ElipseTechnology/
+   ├── Scripts/UnityServiceBridge/
    │   └── FilePicker.cs
    └── Examples/ (optional)
        ├── QuickStartExample.cs
@@ -38,7 +38,7 @@ A secure, enterprise-grade file picker plugin for Unity Android applications.
 **File → Build Settings → Player Settings → Android Settings:**
 
 ```
-✅ Package Name: com.elipseTechnology.sena.devApp.template.utils (or your own)
+✅ Package Name: com.elipsetech.elipse (or your own)
 ✅ Minimum API Level: 23 (Android 6.0)
 ✅ Target API Level: Automatic (highest installed)
 ✅ Scripting Backend: IL2CPP
@@ -50,7 +50,7 @@ Create a test script and attach it to any GameObject:
 
 ```csharp
 using UnityEngine;
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
 
 public class TestFilePicker : MonoBehaviour
 {
@@ -82,7 +82,7 @@ public class TestFilePicker : MonoBehaviour
 ### Basic Usage
 
 ```csharp
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
 
 public class MyScript : MonoBehaviour 
 {
@@ -161,7 +161,7 @@ UnityPackage/Assets/
 ├── Plugins/Android/                    🤖 Android Integration
 │   ├── AndroidFilePickerPlugin.aar    - Compiled Android plugin
 │   └── AndroidManifest.xml            - Required permissions
-├── Scripts/ElipseTechnology/           📝 Core Scripts
+├── Scripts/UnityServiceBridge/           📝 Core Scripts
 │   └── FilePicker.cs                   - Main Unity API
 └── Examples/                           💡 Usage Examples
     ├── QuickStartExample.cs            - Minimal usage example
@@ -186,7 +186,7 @@ Create your own scripts using the FilePicker API:
 ```csharp
 using UnityEngine;
 using UnityEngine.UI;
-using ElipseTechnology.Utils;
+using UnityServiceBridge.Services.Media;
 
 public class ImageUploader : MonoBehaviour 
 {
