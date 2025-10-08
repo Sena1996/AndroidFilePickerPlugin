@@ -9,18 +9,24 @@ A production-ready Unity plugin for Android file picking and Google authenticati
 
 ## 🚀 Quick Installation
 
-### Method 1: Drag & Drop (Recommended)
-1. **Download** this UnityPackage folder
-2. **Drag** the entire `Assets/` folder into your Unity project's `Assets/` folder
-3. **Done!** Unity will automatically organize all files correctly
+### Method 1: Unity Package Manager (Git URL) - Recommended
+1. **In Unity:** `Window → Package Manager`
+2. **Click:** `+ → Add package from git URL`
+3. **Enter:** `https://github.com/rushikesh/unity-service-bridge.git`
+4. **Click:** Add
 
-### Method 2: Manual Installation
+### Method 2: Unity Package Manager (Local)
+1. **Download** this repository as ZIP and extract
+2. **In Unity:** `Window → Package Manager → Add package from disk`
+3. **Select:** the `package.json` file
+4. **Click:** Open
+
+### Method 3: Manual Installation
 1. Copy files maintaining the folder structure:
    ```
    YourUnityProject/Assets/
    ├── Plugins/Android/
-   │   ├── UnityServiceBridge.aar
-   │   └── UnityServiceBridge.aar.meta
+   │   └── UnityServiceBridge.aar
    ├── Scripts/UnityServiceBridge/
    │   ├── Core/
    │   │   └── ServiceBridge.cs
@@ -30,14 +36,15 @@ A production-ready Unity plugin for Android file picking and Google authenticati
    │   │   └── Google/
    │   │       └── GoogleService.cs
    │   └── Examples/
-   │       ├── FilePickerExample.cs
+   │       ├── FilePickerDemo.cs
    │       └── GoogleAuthExample.cs
    ```
 
-### Method 3: Unity Package Manager (UPM)
-1. In Unity: `Window → Package Manager → Add package from disk`
-2. Select the `package.json` file in this folder
-3. Unity will import the package automatically
+### Method 4: Specific Version
+Install a specific version using git URL with tag:
+```
+https://github.com/rushikesh/unity-service-bridge.git#v1.0.0
+```
 
 ## 📱 Unity Project Setup
 
