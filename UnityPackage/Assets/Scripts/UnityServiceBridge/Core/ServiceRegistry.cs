@@ -32,11 +32,24 @@ namespace UnityServiceBridge.Core
         /// </summary>
         public void RegisterService<T>(T service) where T : IService
         {
+            if (service == null)
+            {
+                Debug.LogError("Cannot register null service");
+                return;
+            }
+
             _services[typeof(T)] = service;
             _servicesByName[service.ServiceName] = service;
-            service.Initialize();
             
-            Debug.Log($"Service registered: {service.ServiceName} v{service.Version}");
+            try
+            {
+                service.Initialize();
+                Debug.Log($"Service registered: {service.ServiceName} v{service.Version}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Failed to initialize service {service.ServiceName}: {ex.Message}");
+            }
         }
 
         /// <summary>

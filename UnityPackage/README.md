@@ -651,4 +651,4 @@ Your Unity Service Bridge is now configured and ready for production deployment.
 
 ---
 
-*Unity Service Bridge by Elipse Technology - Production-grade mobile services for Unity.*
+*Unity Service Bridge by Rushikesh - Production-grade mobile services for Unity.*

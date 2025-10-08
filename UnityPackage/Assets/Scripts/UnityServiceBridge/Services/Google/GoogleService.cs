@@ -66,6 +66,13 @@ namespace UnityServiceBridge.Services.Google
                 Initialize();
             }
 
+            // Ensure config is initialized
+            if (_config == null)
+            {
+                _config = new GoogleConfiguration();
+                Debug.LogWarning("GoogleService: No configuration provided, using defaults");
+            }
+
             Status = ServiceStatus.Running;
             OnStatusChanged("GoogleService started");
 
@@ -149,6 +156,7 @@ namespace UnityServiceBridge.Services.Google
 
                     // Call Android bridge
                     _nativeBridge.Call("signInWithGoogle",
+                        gameObject.name,
                         clientId,
                         request.ShowAccountPicker,
                         request.RequestIdToken,
@@ -204,7 +212,7 @@ namespace UnityServiceBridge.Services.Google
 
                 try
                 {
-                    _nativeBridge?.Call("silentSignIn", _config.googleClientId);
+                    _nativeBridge?.Call("silentSignIn", gameObject.name, _config.googleClientId);
                 }
                 catch (Exception ex)
                 {
@@ -313,13 +321,11 @@ namespace UnityServiceBridge.Services.Google
             {
                 try
                 {
-                    using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                    using (AndroidJavaClass bridgeClass = new AndroidJavaClass(ANDROID_BRIDGE_CLASS))
                     {
-                        var currentActivity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
-                        _nativeBridge = new AndroidJavaObject(ANDROID_BRIDGE_CLASS, currentActivity, gameObject.name);
-                        
-                        Debug.Log("GoogleService: Android native bridge initialized");
+                        _nativeBridge = bridgeClass.CallStatic<AndroidJavaObject>("getInstance");
                     }
+                    Debug.Log("GoogleService: Android native bridge initialized");
                 }
                 catch (Exception ex)
                 {

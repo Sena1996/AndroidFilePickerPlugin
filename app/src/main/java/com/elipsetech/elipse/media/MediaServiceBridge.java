@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import com.unity3d.player.UnityPlayer;
@@ -18,7 +20,11 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * MediaServiceBridge - Android native bridge for Unity MediaService
@@ -57,10 +63,14 @@ public class MediaServiceBridge {
 
     private static final String TAG = "MediaServiceBridge";
     private static volatile MediaServiceBridge instance;
+    private static final Object instanceLock = new Object();
 
-    // Core components
-    private Activity currentActivity;
+    // Core components with proper lifecycle management
+    private WeakReference<Activity> currentActivityRef;
     private Context applicationContext;
+    private final Handler mainHandler;
+    private final ExecutorService backgroundExecutor;
+    private final AtomicBoolean isDestroyed = new AtomicBoolean(false);
     private PermissionManager permissionManager;
     private FileSecurityValidator securityValidator;
     private CryptoManager cryptoManager;
@@ -79,11 +89,11 @@ public class MediaServiceBridge {
     private int thumbnailSize = 256;
 
     /**
-     * Get singleton instance
+     * Get singleton instance - Thread-safe and memory leak resistant
      */
     public static MediaServiceBridge getInstance() {
         if (instance == null) {
-            synchronized (MediaServiceBridge.class) {
+            synchronized (instanceLock) {
                 if (instance == null) {
                     instance = new MediaServiceBridge();
                 }
@@ -93,31 +103,47 @@ public class MediaServiceBridge {
     }
 
     /**
+     * Destroy singleton instance - Call this in Unity OnApplicationPause/OnDestroy
+     */
+    public static void destroyInstance() {
+        synchronized (instanceLock) {
+            if (instance != null) {
+                instance.destroy();
+                instance = null;
+            }
+        }
+    }
+
+    /**
      * Private constructor
      */
     private MediaServiceBridge() {
+        mainHandler = new Handler(Looper.getMainLooper());
+        backgroundExecutor = Executors.newFixedThreadPool(2); // Limit concurrent operations
         initialize();
     }
 
     /**
-     * Initialize the MediaServiceBridge
+     * Initialize the MediaServiceBridge with proper Unity lifecycle handling
      */
     private void initialize() {
         try {
-            currentActivity = UnityPlayer.currentActivity;
-            if (currentActivity == null) {
-                SecureLogger.w(TAG, "UnityPlayer.currentActivity is null - bridge not fully initialized");
+            Activity activity = UnityPlayer.currentActivity;
+            if (activity == null) {
+                SecureLogger.w(TAG, "UnityPlayer.currentActivity is null - will retry on first operation");
                 return;
             }
 
-            applicationContext = currentActivity.getApplicationContext();
+            currentActivityRef = new WeakReference<>(activity);
+            applicationContext = activity.getApplicationContext();
 
             // Initialize sub-components
             permissionManager = new PermissionManager(applicationContext);
             securityValidator = new FileSecurityValidator(applicationContext);
             cryptoManager = new CryptoManager(applicationContext);
-            cameraManager = new CameraManager(applicationContext, currentActivity);
-            multipleFilePicker = new MultipleFilePicker(applicationContext, currentActivity);
+            Activity initActivity = currentActivityRef != null ? currentActivityRef.get() : null;
+            cameraManager = new CameraManager(applicationContext, initActivity);
+            multipleFilePicker = new MultipleFilePicker(applicationContext, initActivity);
             mediaProcessor = new MediaProcessor(applicationContext);
 
             // Auto-cleanup old files on initialization for privacy compliance
@@ -131,11 +157,76 @@ public class MediaServiceBridge {
     }
 
     /**
-     * Automatic cleanup of old files for privacy compliance
+     * Reinitialize with current Unity activity - handles activity recreation
+     */
+    private boolean ensureActivityAvailable() {
+        Activity activity = currentActivityRef != null ? currentActivityRef.get() : null;
+        if (activity == null || activity.isFinishing()) {
+            activity = UnityPlayer.currentActivity;
+            if (activity != null && !activity.isFinishing()) {
+                currentActivityRef = new WeakReference<>(activity);
+                if (applicationContext == null) {
+                    applicationContext = activity.getApplicationContext();
+                }
+                return true;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get current activity safely
+     */
+    private Activity getCurrentActivity() {
+        if (!ensureActivityAvailable()) {
+            return null;
+        }
+        return currentActivityRef.get();
+    }
+
+    /**
+     * Destroy and cleanup resources - prevents memory leaks
+     */
+    private void destroy() {
+        isDestroyed.set(true);
+        
+        try {
+            if (backgroundExecutor != null && !backgroundExecutor.isShutdown()) {
+                backgroundExecutor.shutdown();
+            }
+            
+            cleanup();
+            
+            if (cameraManager != null) {
+                cameraManager.cleanup();
+            }
+            if (multipleFilePicker != null) {
+                multipleFilePicker.cleanup();
+            }
+            if (mediaProcessor != null) {
+                mediaProcessor.cleanupThumbnails();
+            }
+            
+            currentActivityRef = null;
+            applicationContext = null;
+            
+            SecureLogger.d(TAG, "MediaServiceBridge destroyed successfully");
+        } catch (Exception e) {
+            SecureLogger.e(TAG, "Error during MediaServiceBridge destruction: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Automatic cleanup of old files for privacy compliance - Uses managed thread pool
      */
     private void autoCleanupOldFiles() {
-        new Thread(() -> {
+        if (isDestroyed.get()) return;
+        
+        backgroundExecutor.execute(() -> {
             try {
+                if (isDestroyed.get()) return;
+                
                 cleanup();
                 if (cameraManager != null) {
                     cameraManager.cleanup();
@@ -150,7 +241,7 @@ public class MediaServiceBridge {
             } catch (Exception e) {
                 SecureLogger.e(TAG, "Auto-cleanup failed: " + e.getMessage());
             }
-        }).start();
+        });
     }
 
     /**
@@ -177,8 +268,8 @@ public class MediaServiceBridge {
         this.extractMetadata = extractMetadata;
         this.thumbnailSize = thumbnailSize;
 
-        if (currentActivity == null) {
-            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not properly initialized");
+        if (!ensureActivityAvailable() || isDestroyed.get()) {
+            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not available or Unity activity not ready");
             return;
         }
 
@@ -194,8 +285,8 @@ public class MediaServiceBridge {
         SecureLogger.d(TAG, "pickMultipleDocuments called - GameObject: " + gameObject + 
                    ", MaxFiles: " + maxFiles + ", AllowMixed: " + allowMixedTypes);
 
-        if (currentActivity == null || multipleFilePicker == null) {
-            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not properly initialized");
+        if (!ensureActivityAvailable() || multipleFilePicker == null || isDestroyed.get()) {
+            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not available or Unity activity not ready");
             return;
         }
 
@@ -216,19 +307,24 @@ public class MediaServiceBridge {
 
             final String jsonResponse = response.toString();
 
-            // Send message to Unity on main thread
-            currentActivity.runOnUiThread(() -> {
-                try {
-                    UnityPlayer.UnitySendMessage(
-                            gameObject,
-                            callback,
-                            jsonResponse
-                    );
-                    SecureLogger.d(TAG, "Multiple file results sent to Unity: " + results.length() + " files");
-                } catch (Exception e) {
-                    SecureLogger.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
-                }
-            });
+            // Send message to Unity on main thread - with null safety
+            Activity activity = getCurrentActivity();
+            if (activity != null && !isDestroyed.get()) {
+                mainHandler.post(() -> {
+                    try {
+                        UnityPlayer.UnitySendMessage(
+                                gameObject,
+                                callback,
+                                jsonResponse
+                        );
+                        SecureLogger.d(TAG, "Multiple file results sent to Unity: " + results.length() + " files");
+                    } catch (Exception e) {
+                        SecureLogger.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
+                    }
+                });
+            } else {
+                SecureLogger.w(TAG, "Cannot send Unity message - activity not available");
+            }
 
         } catch (Exception e) {
             SecureLogger.e(TAG, "Failed to prepare multiple file results for Unity: " + e.getMessage(), e);
@@ -288,7 +384,13 @@ public class MediaServiceBridge {
      * Launch the Android document picker using Storage Access Framework
      */
     private void launchDocumentPicker(String mimeType) {
-        currentActivity.runOnUiThread(() -> {
+        Activity activity = getCurrentActivity();
+        if (activity == null || isDestroyed.get()) {
+            sendErrorToUnity("ACTIVITY_ERROR", "Unity activity not available");
+            return;
+        }
+        
+        mainHandler.post(() -> {
             try {
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.setType(mimeType != null && !mimeType.isEmpty() ? mimeType : "*/*");
@@ -302,15 +404,21 @@ public class MediaServiceBridge {
                 // Create chooser for better UX
                 Intent chooser = Intent.createChooser(intent, "Select File");
 
-                // Use fragment to handle the result
+                // Use fragment to handle the result - with modern Fragment API
                 MediaPickerFragment fragment = new MediaPickerFragment();
                 fragment.setMediaServiceBridge(this);
                 fragment.setPickerIntent(chooser);
 
-                currentActivity.getFragmentManager()
-                        .beginTransaction()
-                        .add(fragment, "MEDIA_PICKER_" + currentOperationId)
-                        .commit();
+                try {
+                    activity.getFragmentManager()
+                            .beginTransaction()
+                            .add(fragment, "MEDIA_PICKER_" + currentOperationId)
+                            .commitAllowingStateLoss(); // Safer for Unity lifecycle
+                } catch (Exception e) {
+                    SecureLogger.e(TAG, "Failed to add fragment: " + e.getMessage());
+                    sendErrorToUnity("FRAGMENT_ERROR", "Could not launch file picker");
+                    return;
+                }
 
                 SecureLogger.d(TAG, "Document picker launched successfully");
 
@@ -333,8 +441,14 @@ public class MediaServiceBridge {
 
         SecureLogger.d(TAG, "Processing selected file: " + anonymizeUri(uri));
 
-        // Process file in background thread to avoid blocking UI
-        new Thread(() -> {
+        // Process file in managed background thread to avoid blocking UI
+        if (isDestroyed.get()) {
+            sendErrorToUnity("CANCELLED", "Operation cancelled - bridge destroyed");
+            return;
+        }
+        
+        backgroundExecutor.execute(() -> {
+            if (isDestroyed.get()) return;
             try {
                 // Copy file to app's private storage for security
                 File copiedFile = copyFileToPrivateStorage(uri);
@@ -389,10 +503,12 @@ public class MediaServiceBridge {
                 sendResultToUnity("SUCCESS", fileData.toString());
 
             } catch (Exception e) {
-                SecureLogger.e(TAG, "Error processing selected file: " + e.getMessage(), e);
-                sendErrorToUnity("PROCESSING_ERROR", e.getMessage());
+                if (!isDestroyed.get()) {
+                    SecureLogger.e(TAG, "Error processing selected file: " + e.getMessage(), e);
+                    sendErrorToUnity("PROCESSING_ERROR", e.getMessage());
+                }
             }
-        }).start();
+        });
     }
 
     /**
@@ -458,19 +574,21 @@ public class MediaServiceBridge {
 
             final String jsonResponse = response.toString();
 
-            // Send message to Unity on main thread
-            currentActivity.runOnUiThread(() -> {
-                try {
-                    UnityPlayer.UnitySendMessage(
-                            currentGameObject,
-                            currentCallback,
-                            jsonResponse
-                    );
-                    SecureLogger.d(TAG, "Result sent to Unity: " + status);
-                } catch (Exception e) {
-                    SecureLogger.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
-                }
-            });
+            // Send message to Unity on main thread - with safety checks
+            if (!isDestroyed.get() && currentGameObject != null && currentCallback != null) {
+                mainHandler.post(() -> {
+                    try {
+                        UnityPlayer.UnitySendMessage(
+                                currentGameObject,
+                                currentCallback,
+                                jsonResponse
+                        );
+                        SecureLogger.d(TAG, "Result sent to Unity: " + status);
+                    } catch (Exception e) {
+                        SecureLogger.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
+                    }
+                });
+            }
 
         } catch (Exception e) {
             SecureLogger.e(TAG, "Failed to prepare result for Unity: " + e.getMessage(), e);
@@ -501,8 +619,8 @@ public class MediaServiceBridge {
         SecureLogger.d(TAG, "capturePhoto called - GameObject: " + gameObject + 
                    ", Quality: " + photoQuality + ", Camera: " + cameraFacing);
 
-        if (currentActivity == null || cameraManager == null) {
-            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not properly initialized");
+        if (!ensureActivityAvailable() || cameraManager == null || isDestroyed.get()) {
+            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not available or Unity activity not ready");
             return;
         }
 
@@ -518,8 +636,8 @@ public class MediaServiceBridge {
         SecureLogger.d(TAG, "captureVideo called - GameObject: " + gameObject + 
                    ", Quality: " + videoQuality + ", Duration: " + maxDurationSeconds);
 
-        if (currentActivity == null || cameraManager == null) {
-            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not properly initialized");
+        if (!ensureActivityAvailable() || cameraManager == null || isDestroyed.get()) {
+            sendErrorToUnity("INITIALIZATION_ERROR", "MediaServiceBridge not available or Unity activity not ready");
             return;
         }
 
@@ -537,8 +655,14 @@ public class MediaServiceBridge {
             return;
         }
 
-        // Process camera file in background thread
-        new Thread(() -> {
+        // Process camera file in managed background thread
+        if (isDestroyed.get()) {
+            sendCameraError(gameObject, callback, "CANCELLED", "Operation cancelled - bridge destroyed");
+            return;
+        }
+        
+        backgroundExecutor.execute(() -> {
+            if (isDestroyed.get()) return;
             try {
                 // Validate file for security threats
                 if (!securityValidator.validateFile(cameraFile)) {
@@ -562,10 +686,12 @@ public class MediaServiceBridge {
                 sendResultToUnity("SUCCESS", fileData.toString());
 
             } catch (Exception e) {
-                SecureLogger.e(TAG, "Error processing camera file: " + e.getMessage(), e);
-                sendCameraError(gameObject, callback, "PROCESSING_ERROR", e.getMessage());
+                if (!isDestroyed.get()) {
+                    SecureLogger.e(TAG, "Error processing camera file: " + e.getMessage(), e);
+                    sendCameraError(gameObject, callback, "PROCESSING_ERROR", e.getMessage());
+                }
             }
-        }).start();
+        });
     }
 
     /**
@@ -658,13 +784,15 @@ public class MediaServiceBridge {
             progressData.put("currentOperation", operation);
             progressData.put("currentFileName", fileName);
 
-            currentActivity.runOnUiThread(() -> {
+            mainHandler.post(() -> {
                 try {
-                    UnityPlayer.UnitySendMessage(
-                            currentGameObject,
-                            "OnProgressUpdate",
-                            progressData.toString()
-                    );
+                    if (!isDestroyed.get() && currentGameObject != null) {
+                        UnityPlayer.UnitySendMessage(
+                                currentGameObject,
+                                "OnProgressUpdate",
+                                progressData.toString()
+                        );
+                    }
                 } catch (Exception e) {
                     SecureLogger.w(TAG, "Failed to send progress update: " + e.getMessage());
                 }
@@ -734,7 +862,7 @@ public class MediaServiceBridge {
             JSONObject info = new JSONObject();
             info.put("version", "1.0.0");
             info.put("status", "ready");
-            info.put("initialized", currentActivity != null);
+            info.put("initialized", getCurrentActivity() != null);
             info.put("timestamp", System.currentTimeMillis());
             return info.toString();
         } catch (Exception e) {

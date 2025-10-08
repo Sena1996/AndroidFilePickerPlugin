@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityServiceBridge;
+using UnityServiceBridge.Core;
 using UnityServiceBridge.Services.Media;
 using UnityServiceBridge.Services.Google;
 

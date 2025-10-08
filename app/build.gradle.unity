@@ -1,0 +1,118 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'com.elipsetech.elipse'
+    
+    // Unity-compatible SDK configuration
+    compileSdkVersion 34
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        minSdkVersion 23
+        targetSdkVersion 34
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Add consumer ProGuard rules
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    buildTypes {
+        release {
+            // Enable minification for release
+            minifyEnabled true
+
+            // Use both ProGuard files
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            // Strip debug symbols
+            debuggable false
+            jniDebuggable false
+
+            // Remove debug logs
+            buildConfigField "boolean", "DEBUG_MODE", "false"
+        }
+
+        minRelease {
+            // Maximum minification for Unity
+            minifyEnabled true
+            debuggable false
+
+            // Use minimal ProGuard rules
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules-min.pro'
+
+            buildConfigField "boolean", "DEBUG_MODE", "false"
+        }
+
+        debug {
+            // No minification for debug
+            minifyEnabled false
+            debuggable true
+
+            // Keep debug logs
+            buildConfigField "boolean", "DEBUG_MODE", "true"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // Unity-compatible packaging options (not packaging() method)
+    packagingOptions {
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/LICENSE'
+        exclude 'META-INF/LICENSE.txt'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/NOTICE.txt'
+    }
+
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    // Unity plugin configuration
+    libraryVariants.all { variant ->
+        variant.outputs.all { output ->
+            if (variant.name == "release") {
+                outputFileName = "UnityServiceBridge.aar"
+            } else if (variant.name == "minRelease") {
+                outputFileName = "UnityServiceBridge.min.aar"
+            }
+        }
+    }
+}
+
+dependencies {
+    // Unity classes
+    compileOnly files('libs/classes.jar')
+
+    // AndroidX (Minimal for Unity)
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core:1.10.1'
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+
+    // Google Authentication - Multiple approaches for compatibility
+    // Credential Manager API (2025) - Primary method
+    implementation 'androidx.credentials:credentials:1.2.2'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.2.2'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.0'
+    
+    // Google Play Services Auth - Fallback method  
+    implementation 'com.google.android.gms:play-services-auth:21.0.0'
+    implementation 'com.google.android.gms:play-services-base:18.2.0'
+    implementation 'com.google.android.gms:play-services-tasks:18.0.2'
+
+    // Test dependencies
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+}

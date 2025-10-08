@@ -12,6 +12,11 @@ public class SecurityConfig {
 
     // Temporary file retention time (1 hour for privacy compliance)
     public static final long FILE_RETENTION_TIME = 1L * 60L * 60L * 1000L;
+    
+    // Android 14+ security enhancements
+    public static final boolean ENFORCE_ANDROID_14_SECURITY = true;
+    public static final boolean USE_PARTIAL_MEDIA_ACCESS = true; // Android 14+ selective media access
+    public static final boolean ENABLE_FOREGROUND_SERVICE_RESTRICTIONS = true;
 
     // Allowed MIME types for upload
     public static final String[] ALLOWED_MIME_TYPES = {

@@ -32,7 +32,7 @@ namespace UnityServiceBridge.Core
         
         [Header("Service Enablement")]
         public bool enableMediaService = true;
-        public bool enableGoogleService = false;
+        public bool enableGoogleService = true;
         public bool enableIdentityService = false;
         public bool enableCloudService = false;
         public bool enableDataService = false;
@@ -53,10 +53,19 @@ namespace UnityServiceBridge.Core
 
         void Awake()
         {
-            InitializeBridge();
+            if (_instance == null)
+            {
+                _instance = this;
+                DontDestroyOnLoad(gameObject);
+                InitializeBridge();
+            }
+            else if (_instance != this)
+            {
+                Destroy(gameObject);
+            }
         }
 
-        private void InitializeBridge()
+        public void InitializeBridge()
         {
             Status = BridgeStatus.Initializing;
             Debug.Log("UnityServiceBridge: Initializing...");
@@ -159,6 +168,34 @@ namespace UnityServiceBridge.Core
             // public static CloudService Cloud => Instance.CloudService;
             // public static DataService Data => Instance.DataService;
             // public static IntelligenceService Intelligence => Instance.IntelligenceService;
+        }
+
+        /// <summary>
+        /// Configure Google service after initialization
+        /// </summary>
+        public void ConfigureGoogleService(GoogleConfiguration config)
+        {
+            if (configuration == null)
+            {
+                LoadConfiguration();
+            }
+            
+            configuration.googleServiceConfig = config;
+            
+            // Re-register Google service if it's enabled but not registered
+            if (enableGoogleService && GoogleService == null)
+            {
+                RegisterGoogleService();
+            }
+        }
+        
+        private void RegisterGoogleService()
+        {
+            var registry = ServiceRegistry.Instance;
+            GoogleService = CreateService<GoogleService>(configuration.googleServiceConfig);
+            registry.RegisterService(GoogleService);
+            LoadedServices.Add("GoogleService");
+            Debug.Log("UnityServiceBridge: GoogleService registered");
         }
 
         void OnDestroy()

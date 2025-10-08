@@ -127,6 +127,28 @@
     public void onActivityResult(int, int, android.content.Intent);
 }
 
+# Keep GoogleAuthBridgeEnhanced with EXACT methods
+-keep class com.elipsetech.elipse.google.GoogleAuthBridgeEnhanced {
+    public static com.elipsetech.elipse.google.GoogleAuthBridgeEnhanced getInstance();
+    public <init>(android.app.Activity, java.lang.String);
+    public void signInWithGoogle(java.lang.String, boolean, boolean, boolean, java.lang.String);
+    public void signOut();
+    public void silentSignIn(java.lang.String);
+    public java.lang.String getAuthCapabilities();
+    public boolean isSignedIn();
+    public void onActivityResult(int, int, android.content.Intent);
+    public void setUnityGameObjectName(java.lang.String);
+}
+
+# Keep GoogleAuthBridge (legacy fallback) with EXACT methods
+-keep class com.elipsetech.elipse.google.GoogleAuthBridge {
+    public static com.elipsetech.elipse.google.GoogleAuthBridge getInstance();
+    public <init>(android.app.Activity, java.lang.String);
+    public void signInWithGoogle(java.lang.String, boolean, boolean, boolean, java.lang.String);
+    public void signOut();
+    public void onActivityResult(int, int, android.content.Intent);
+}
+
 # Keep MediaProcessor with EXACT methods
 -keep class com.elipsetech.elipse.media.MediaProcessor {
     public <init>(android.content.Context);
@@ -185,9 +207,36 @@
 -keep class androidx.core.content.ContextCompat { *; }
 -keep class androidx.documentfile.provider.DocumentFile { *; }
 
+# AndroidX Credentials (for Google Auth)
+-keep class androidx.credentials.** { *; }
+-keep interface androidx.credentials.** { *; }
+-keep class androidx.credentials.CredentialManager { *; }
+-keep class androidx.credentials.GetCredentialRequest { *; }
+-keep class androidx.credentials.GetCredentialResponse { *; }
+-keep class androidx.credentials.CredentialManagerCallback { *; }
+-keep class androidx.credentials.exceptions.** { *; }
+
 # Keep AndroidX annotations
 -keepattributes *Annotation*
 -keep class androidx.annotation.** { *; }
+
+#============================================
+# Google Play Services (for Google Auth fallback)
+#============================================
+-keep class com.google.android.gms.** { *; }
+-keep interface com.google.android.gms.** { *; }
+-keep class com.google.android.gms.auth.api.signin.** { *; }
+-keep class com.google.android.gms.common.api.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+
+# Google Identity (for modern Google Auth)
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class com.google.android.libraries.identity.googleid.GetGoogleIdOption { *; }
+-keep class com.google.android.libraries.identity.googleid.GoogleIdTokenCredential { *; }
+
+# Google Play Services ProGuard warnings suppression
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.android.libraries.identity.**
 
 #============================================
 # JSON Processing

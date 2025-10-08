@@ -41,6 +41,13 @@ public class GoogleAuthExample : MonoBehaviour
         var bridge = ServiceBridge.Instance;
         bridge.enableGoogleService = true;
         
+        // Ensure configuration exists
+        if (bridge.configuration == null)
+        {
+            Debug.LogWarning("ServiceBridge configuration is null, creating default configuration");
+            bridge.InitializeBridge(); // This will create default configuration
+        }
+        
         // Configure Google service
         if (bridge.configuration?.googleServiceConfig != null)
         {
