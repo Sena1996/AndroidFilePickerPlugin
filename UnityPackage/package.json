@@ -1,10 +1,10 @@
 {
   "name": "com.elipsetech.elipse",
-  "displayName": "Unity Service Bridge - File Picker & Google Auth",
+  "displayName": "Android File Picker - Simple",
   "version": "1.0.0",
   "unity": "2019.4",
-  "description": "Production-ready Unity plugin for Android file picking and Google authentication. Features native account picker, AWS Cognito integration, secure file handling, and Google Play Store compliance. No external browser required.",
-  "keywords": ["android", "file-picker", "google-auth", "cognito", "security", "mobile", "authentication", "media"],
+  "description": "Simple Android file picker for Unity. No complex setup, no assemblies, just drop and use. Pick files, images, videos with one line of code. Includes Google authentication.",
+  "keywords": ["android", "file-picker", "simple", "easy", "mobile", "google-auth"],
   "category": "Mobile",
   "author": {
     "name": "Rushikesh",
