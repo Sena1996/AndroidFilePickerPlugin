@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.core;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.content.Context;
 import android.util.Base64;
@@ -53,7 +54,7 @@ public class CryptoManager {
             return hexString.toString();
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to compute hash: " + e.getMessage());
+            SecureLogger.e(TAG, "Failed to compute hash: " + e.getMessage());
             return "";
         }
     }
@@ -71,7 +72,7 @@ public class CryptoManager {
             return Base64.encodeToString(digest, Base64.URL_SAFE | Base64.NO_WRAP);
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to generate ID: " + e.getMessage());
+            SecureLogger.e(TAG, "Failed to generate ID: " + e.getMessage());
             return String.valueOf(System.currentTimeMillis());
         }
     }

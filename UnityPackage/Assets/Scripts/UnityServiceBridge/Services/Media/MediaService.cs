@@ -95,7 +95,7 @@ namespace UnityServiceBridge.Services.Media
                     { 
                         Success = false, 
                         ErrorCode = "PLATFORM_NOT_SUPPORTED", 
-                        ErrorMessage = "MediaService only works on Android" 
+                        ErrorMessage = "File picker is currently supported on Android. iOS native file picker support coming in future update." 
                     });
                     return;
                 }
@@ -151,7 +151,7 @@ namespace UnityServiceBridge.Services.Media
                         { 
                             Success = false, 
                             ErrorCode = "PLATFORM_NOT_SUPPORTED", 
-                            ErrorMessage = "MediaService only works on Android" 
+                            ErrorMessage = "File picker is currently supported on Android. iOS native file picker support coming in future update." 
                         }
                     });
                     return;
@@ -163,13 +163,8 @@ namespace UnityServiceBridge.Services.Media
                     {
                         AndroidJavaObject bridgeInstance = bridgeClass.CallStatic<AndroidJavaObject>("getInstance");
                         
-                        // Convert C# string array to Java string array
+                        // Unity automatically converts C# string[] to Java string array
                         string[] mimeTypes = request.MimeTypes ?? new string[] { "*/*" };
-                        AndroidJavaObject javaStringArray = new AndroidJavaObject("java.lang.String", mimeTypes.Length);
-                        for (int i = 0; i < mimeTypes.Length; i++)
-                        {
-                            javaStringArray.Set(i, mimeTypes[i]);
-                        }
                         
                         bridgeInstance.Call("pickMultipleDocuments", 
                                           gameObject.name, 
@@ -228,7 +223,7 @@ namespace UnityServiceBridge.Services.Media
                     { 
                         Success = false, 
                         ErrorCode = "PLATFORM_NOT_SUPPORTED", 
-                        ErrorMessage = "Camera operations only work on Android" 
+                        ErrorMessage = "Camera operations currently supported on Android. iOS camera support coming in future update." 
                     });
                     return;
                 }
@@ -276,7 +271,7 @@ namespace UnityServiceBridge.Services.Media
                     { 
                         Success = false, 
                         ErrorCode = "PLATFORM_NOT_SUPPORTED", 
-                        ErrorMessage = "Camera operations only work on Android" 
+                        ErrorMessage = "Camera operations currently supported on Android. iOS camera support coming in future update." 
                     });
                     return;
                 }

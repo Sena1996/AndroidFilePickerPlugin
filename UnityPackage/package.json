@@ -1,21 +1,27 @@
 {
   "name": "com.elipsetech.elipse",
-  "displayName": "UnityServiceBridge - Enterprise Services",
-  "version": "2.0.0",
-  "unity": "2020.3",
-  "description": "Comprehensive Unity plugin providing media operations, authentication, and cloud services with enterprise-grade security. Features modular service architecture for independent development and deployment.",
-  "keywords": ["android", "services", "media", "security", "mobile", "enterprise", "bridge"],
+  "displayName": "Unity Service Bridge - File Picker & Google Auth",
+  "version": "1.0.0",
+  "unity": "2019.4",
+  "description": "Production-ready Unity plugin for Android file picking and Google authentication. Features native account picker, AWS Cognito integration, secure file handling, and Google Play Store compliance. No external browser required.",
+  "keywords": ["android", "file-picker", "google-auth", "cognito", "security", "mobile", "authentication", "media"],
   "category": "Mobile",
   "author": {
     "name": "Elipse Technology",
+    "email": "support@elipsetech.com",
     "url": "https://github.com/elipsetech"
   },
   "dependencies": {},
   "samples": [
     {
-      "displayName": "UnityServiceBridge Examples",
-      "description": "Complete examples showing MediaService and future services usage",
+      "displayName": "File Picker & Google Auth Examples",
+      "description": "Complete examples showing file picking, Google authentication, and AWS Cognito integration",
       "path": "Assets/Examples"
     }
-  ]
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elipsetech/unity-service-bridge"
+  }
 }

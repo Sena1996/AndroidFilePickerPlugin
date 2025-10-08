@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.app.Activity;
 import android.content.Context;
@@ -50,7 +51,7 @@ public class CameraManager {
         this.currentActivity = activity;
         this.permissionManager = new PermissionManager(context);
         
-        Log.d(TAG, "CameraManager initialized successfully");
+        SecureLogger.d(TAG, "CameraManager initialized successfully");
     }
     
     /**
@@ -61,7 +62,7 @@ public class CameraManager {
         
         currentOperationId = UUID.randomUUID().toString();
         
-        Log.d(TAG, "capturePhoto called - Quality: " + photoQuality + 
+        SecureLogger.d(TAG, "capturePhoto called - Quality: " + photoQuality + 
                    ", Camera: " + cameraFacing + ", SaveToGallery: " + saveToGallery);
         
         // Check camera permission first
@@ -114,10 +115,10 @@ public class CameraManager {
                         .add(fragment, "CAMERA_PHOTO_" + currentOperationId)
                         .commit();
                         
-                Log.d(TAG, "Photo capture intent launched successfully");
+                SecureLogger.d(TAG, "Photo capture intent launched successfully");
                 
             } catch (Exception e) {
-                Log.e(TAG, "Failed to launch photo capture: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Failed to launch photo capture: " + e.getMessage(), e);
                 sendErrorToMediaService(gameObject, callback, "CAMERA_LAUNCH_ERROR", e.getMessage());
             }
         }, (errorMessage) -> {
@@ -133,7 +134,7 @@ public class CameraManager {
         
         currentOperationId = UUID.randomUUID().toString();
         
-        Log.d(TAG, "captureVideo called - Quality: " + videoQuality + 
+        SecureLogger.d(TAG, "captureVideo called - Quality: " + videoQuality + 
                    ", Duration: " + maxDurationSeconds + "s, SaveToGallery: " + saveToGallery);
         
         // Check camera and audio permissions
@@ -188,10 +189,10 @@ public class CameraManager {
                         .add(fragment, "CAMERA_VIDEO_" + currentOperationId)
                         .commit();
                         
-                Log.d(TAG, "Video capture intent launched successfully");
+                SecureLogger.d(TAG, "Video capture intent launched successfully");
                 
             } catch (Exception e) {
-                Log.e(TAG, "Failed to launch video capture: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Failed to launch video capture: " + e.getMessage(), e);
                 sendErrorToMediaService(gameObject, callback, "CAMERA_LAUNCH_ERROR", e.getMessage());
             }
         }, (errorMessage) -> {
@@ -205,7 +206,7 @@ public class CameraManager {
     public void processCameraResult(int requestCode, int resultCode, Intent data, 
                                   String gameObject, String callback) {
         
-        Log.d(TAG, "processCameraResult - RequestCode: " + requestCode + 
+        SecureLogger.d(TAG, "processCameraResult - RequestCode: " + requestCode + 
                    ", ResultCode: " + resultCode);
         
         if (resultCode == Activity.RESULT_OK) {
@@ -226,11 +227,11 @@ public class CameraManager {
                 }
                 
             } catch (Exception e) {
-                Log.e(TAG, "Error processing camera result: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Error processing camera result: " + e.getMessage(), e);
                 sendErrorToMediaService(gameObject, callback, "PROCESSING_ERROR", e.getMessage());
             }
         } else {
-            Log.d(TAG, "Camera operation cancelled by user");
+            SecureLogger.d(TAG, "Camera operation cancelled by user");
             sendErrorToMediaService(gameObject, callback, "CANCELLED", "User cancelled camera operation");
         }
         
@@ -358,7 +359,7 @@ public class CameraManager {
             bridge.sendCameraResult(gameObject, callback, file);
             
         } catch (Exception e) {
-            Log.e(TAG, "Failed to send success result: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to send success result: " + e.getMessage(), e);
         }
     }
     
@@ -372,7 +373,7 @@ public class CameraManager {
             bridge.sendCameraError(gameObject, callback, errorCode, errorMessage);
             
         } catch (Exception e) {
-            Log.e(TAG, "Failed to send error result: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to send error result: " + e.getMessage(), e);
         }
     }
     
@@ -389,10 +390,10 @@ public class CameraManager {
             File videoDir = new File(applicationContext.getFilesDir(), "camera_videos");
             cleanupDirectory(videoDir);
             
-            Log.d(TAG, "Camera files cleanup completed");
+            SecureLogger.d(TAG, "Camera files cleanup completed");
             
         } catch (Exception e) {
-            Log.e(TAG, "Camera cleanup failed: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Camera cleanup failed: " + e.getMessage(), e);
         }
     }
     
@@ -415,7 +416,7 @@ public class CameraManager {
                     }
                 }
                 
-                Log.d(TAG, "Deleted " + deletedCount + " old camera files from " + directory.getName());
+                SecureLogger.d(TAG, "Deleted " + deletedCount + " old camera files from " + directory.getName());
             }
         }
     }

@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.core;
+import com.elipsetech.elipse.core.SecureLogger;
 
 /**
  * Security configuration constants
@@ -41,6 +42,8 @@ public class SecurityConfig {
     public static final boolean ENABLE_DEBUG_LOGGING = false; // MUST be false for production
     public static final boolean ENABLE_FILE_PATH_LOGGING = false; // Privacy protection
     public static final boolean ENABLE_URI_LOGGING = false; // Privacy protection
+    public static final boolean ENABLE_CREDENTIAL_LOGGING = false; // CRITICAL: Never log credentials
+    public static final boolean ENABLE_TOKEN_LOGGING = false; // CRITICAL: Never log auth tokens
     
     // App configuration
     public static final String APP_NAME = "UnityServiceBridge";

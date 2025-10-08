@@ -9,6 +9,7 @@ import android.os.Build;
 import android.util.Log;
 
 import com.elipsetech.elipse.core.SecurityConfig;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -49,7 +50,7 @@ public class MultipleFilePicker {
         this.permissionManager = new PermissionManager(context);
         this.securityValidator = new FileSecurityValidator(context);
         
-        Log.d(TAG, "MultipleFilePicker initialized successfully");
+        SecureLogger.d(TAG, "MultipleFilePicker initialized successfully");
     }
     
     /**
@@ -64,7 +65,7 @@ public class MultipleFilePicker {
         this.maxFiles = maxFiles;
         this.maxFileSize = maxFileSize;
         
-        Log.d(TAG, "pickMultipleFiles called - GameObject: " + gameObject + 
+        SecureLogger.d(TAG, "pickMultipleFiles called - GameObject: " + gameObject + 
                    ", MaxFiles: " + maxFiles + ", AllowMixed: " + allowMixedTypes);
         
         // Check permissions based on MIME types
@@ -111,10 +112,10 @@ public class MultipleFilePicker {
                         .add(fragment, "MULTIPLE_PICKER_" + currentOperationId)
                         .commit();
                         
-                Log.d(TAG, "Multiple file picker launched successfully");
+                SecureLogger.d(TAG, "Multiple file picker launched successfully");
                 
             } catch (Exception e) {
-                Log.e(TAG, "Failed to launch multiple file picker: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Failed to launch multiple file picker: " + e.getMessage(), e);
                 sendErrorToMediaService(gameObject, callback, "LAUNCH_ERROR", e.getMessage());
             }
         }, (errorMessage) -> {
@@ -127,7 +128,7 @@ public class MultipleFilePicker {
      */
     public void processMultipleFileResult(int requestCode, int resultCode, Intent data) {
         
-        Log.d(TAG, "processMultipleFileResult - RequestCode: " + requestCode + 
+        SecureLogger.d(TAG, "processMultipleFileResult - RequestCode: " + requestCode + 
                    ", ResultCode: " + resultCode);
         
         if (resultCode == Activity.RESULT_OK && data != null) {
@@ -151,7 +152,7 @@ public class MultipleFilePicker {
                         selectedUris.add(data.getData());
                     }
                     
-                    Log.d(TAG, "Selected " + selectedUris.size() + " files");
+                    SecureLogger.d(TAG, "Selected " + selectedUris.size() + " files");
                     
                     // Validate file count
                     if (selectedUris.size() > maxFiles) {
@@ -179,14 +180,14 @@ public class MultipleFilePicker {
                             // Validate file for security threats
                             if (!securityValidator.validateFile(copiedFile)) {
                                 copiedFile.delete();
-                                Log.w(TAG, "File validation failed for selected file");
+                                SecureLogger.w(TAG, "File validation failed for selected file");
                                 continue; // Skip this file but continue with others
                             }
                             
                             processedFiles.add(copiedFile);
                             
                         } catch (Exception e) {
-                            Log.e(TAG, "Error processing selected file: " + e.getMessage());
+                            SecureLogger.e(TAG, "Error processing selected file: " + e.getMessage());
                             // Continue with other files
                         }
                     }
@@ -210,7 +211,7 @@ public class MultipleFilePicker {
                             resultArray.put(fileData);
                             
                         } catch (Exception e) {
-                            Log.e(TAG, "Error creating result data for: " + file.getName());
+                            SecureLogger.e(TAG, "Error creating result data for: " + file.getName());
                         }
                     }
                     
@@ -218,14 +219,14 @@ public class MultipleFilePicker {
                     sendMultipleResultsToMediaService(currentGameObject, currentCallback, resultArray);
                     
                 } catch (Exception e) {
-                    Log.e(TAG, "Error processing multiple file results: " + e.getMessage(), e);
+                    SecureLogger.e(TAG, "Error processing multiple file results: " + e.getMessage(), e);
                     sendErrorToMediaService(currentGameObject, currentCallback, 
                                           "PROCESSING_ERROR", e.getMessage());
                 }
             }).start();
             
         } else {
-            Log.d(TAG, "Multiple file selection cancelled by user");
+            SecureLogger.d(TAG, "Multiple file selection cancelled by user");
             sendErrorToMediaService(currentGameObject, currentCallback, 
                                   "CANCELLED", "User cancelled file selection");
         }
@@ -274,7 +275,7 @@ public class MultipleFilePicker {
             output.flush();
         }
         
-        Log.d(TAG, "File copied to private storage (Size: " + destFile.length() + " bytes)");
+        SecureLogger.d(TAG, "File copied to private storage (Size: " + destFile.length() + " bytes)");
         
         return destFile;
     }
@@ -378,7 +379,7 @@ public class MultipleFilePicker {
             bridge.sendMultipleFileResults(gameObject, callback, results);
             
         } catch (Exception e) {
-            Log.e(TAG, "Failed to send multiple file results: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to send multiple file results: " + e.getMessage(), e);
         }
     }
     
@@ -392,7 +393,7 @@ public class MultipleFilePicker {
             bridge.sendCameraError(gameObject, callback, errorCode, errorMessage);
             
         } catch (Exception e) {
-            Log.e(TAG, "Failed to send error result: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to send error result: " + e.getMessage(), e);
         }
     }
     
@@ -417,11 +418,11 @@ public class MultipleFilePicker {
                         }
                     }
                     
-                    Log.d(TAG, "Deleted " + deletedCount + " old multiple files");
+                    SecureLogger.d(TAG, "Deleted " + deletedCount + " old multiple files");
                 }
             }
         } catch (Exception e) {
-            Log.e(TAG, "Multiple file cleanup failed: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Multiple file cleanup failed: " + e.getMessage(), e);
         }
     }
 }

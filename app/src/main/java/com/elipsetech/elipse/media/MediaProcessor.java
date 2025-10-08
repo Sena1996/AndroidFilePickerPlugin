@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -52,7 +53,7 @@ public class MediaProcessor {
             Bitmap bitmap = BitmapFactory.decodeFile(imageFile.getAbsolutePath(), options);
 
             if (bitmap == null) {
-                Log.e(TAG, "Failed to decode image for thumbnail");
+                SecureLogger.e(TAG, "Failed to decode image for thumbnail");
                 return null;
             }
 
@@ -66,7 +67,7 @@ public class MediaProcessor {
             return saveThumbnail(bitmap, "thumb_image_");
 
         } catch (Exception e) {
-            Log.e(TAG, "Error generating image thumbnail: " + e.getMessage());
+            SecureLogger.e(TAG, "Error generating image thumbnail: " + e.getMessage());
             return null;
         }
     }
@@ -84,7 +85,7 @@ public class MediaProcessor {
             retriever.release();
 
             if (bitmap == null) {
-                Log.e(TAG, "Failed to extract video frame for thumbnail");
+                SecureLogger.e(TAG, "Failed to extract video frame for thumbnail");
                 return null;
             }
 
@@ -95,7 +96,7 @@ public class MediaProcessor {
             return saveThumbnail(bitmap, "thumb_video_");
 
         } catch (Exception e) {
-            Log.e(TAG, "Error generating video thumbnail: " + e.getMessage());
+            SecureLogger.e(TAG, "Error generating video thumbnail: " + e.getMessage());
             return null;
         }
     }
@@ -135,7 +136,7 @@ public class MediaProcessor {
                         Date date = format.parse(dateTimeString);
                         metadata.put("dateTaken", date.getTime());
                     } catch (Exception e) {
-                        Log.w(TAG, "Failed to parse EXIF date: " + e.getMessage());
+                        SecureLogger.w(TAG, "Failed to parse EXIF date: " + e.getMessage());
                     }
                 }
 
@@ -160,14 +161,14 @@ public class MediaProcessor {
                 metadata.put("exifData", exifData);
 
             } catch (IOException e) {
-                Log.w(TAG, "Failed to read EXIF data: " + e.getMessage());
+                SecureLogger.w(TAG, "Failed to read EXIF data: " + e.getMessage());
             }
 
             metadata.put("hasThumbnail", true);
             return metadata.toString();
 
         } catch (Exception e) {
-            Log.e(TAG, "Error extracting image metadata: " + e.getMessage());
+            SecureLogger.e(TAG, "Error extracting image metadata: " + e.getMessage());
             return "{}";
         }
     }
@@ -213,7 +214,7 @@ public class MediaProcessor {
                     try {
                         metadata.put("dateTaken", Long.parseLong(date));
                     } catch (NumberFormatException e) {
-                        Log.w(TAG, "Invalid date format in video metadata");
+                        SecureLogger.w(TAG, "Invalid date format in video metadata");
                     }
                 }
 
@@ -226,7 +227,7 @@ public class MediaProcessor {
             return metadata.toString();
 
         } catch (Exception e) {
-            Log.e(TAG, "Error extracting video metadata: " + e.getMessage());
+            SecureLogger.e(TAG, "Error extracting video metadata: " + e.getMessage());
             return "{}";
         }
     }
@@ -241,7 +242,7 @@ public class MediaProcessor {
             metadata.put("hasThumbnail", false);
             return metadata.toString();
         } catch (Exception e) {
-            Log.e(TAG, "Error extracting basic metadata: " + e.getMessage());
+            SecureLogger.e(TAG, "Error extracting basic metadata: " + e.getMessage());
             return "{}";
         }
     }
@@ -279,7 +280,7 @@ public class MediaProcessor {
             return Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
 
         } catch (Exception e) {
-            Log.w(TAG, "Failed to handle image orientation: " + e.getMessage());
+            SecureLogger.w(TAG, "Failed to handle image orientation: " + e.getMessage());
             return bitmap;
         }
     }
@@ -315,11 +316,11 @@ public class MediaProcessor {
             out.flush();
             out.close();
 
-            Log.d(TAG, "Thumbnail saved successfully (Size: " + thumbFile.length() + " bytes)");
+            SecureLogger.d(TAG, "Thumbnail saved successfully (Size: " + thumbFile.length() + " bytes)");
             return thumbFile.getAbsolutePath();
 
         } catch (Exception e) {
-            Log.e(TAG, "Error saving thumbnail: " + e.getMessage());
+            SecureLogger.e(TAG, "Error saving thumbnail: " + e.getMessage());
             return null;
         }
     }
@@ -331,7 +332,7 @@ public class MediaProcessor {
                 exifData.put(key, value);
             }
         } catch (Exception e) {
-            Log.w(TAG, "Failed to add EXIF attribute " + key + ": " + e.getMessage());
+            SecureLogger.w(TAG, "Failed to add EXIF attribute " + key + ": " + e.getMessage());
         }
     }
 
@@ -371,11 +372,11 @@ public class MediaProcessor {
                         }
                     }
                     
-                    Log.d(TAG, "Deleted " + deletedCount + " old thumbnails");
+                    SecureLogger.d(TAG, "Deleted " + deletedCount + " old thumbnails");
                 }
             }
         } catch (Exception e) {
-            Log.e(TAG, "Thumbnail cleanup failed: " + e.getMessage());
+            SecureLogger.e(TAG, "Thumbnail cleanup failed: " + e.getMessage());
         }
     }
 }

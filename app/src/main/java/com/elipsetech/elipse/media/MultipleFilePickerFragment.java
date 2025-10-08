@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -31,17 +32,17 @@ public class MultipleFilePickerFragment extends Fragment {
         setRetainInstance(true);
 
         if (pickerIntent != null) {
-            Log.d(TAG, "Starting multiple file picker activity");
+            SecureLogger.d(TAG, "Starting multiple file picker activity");
             startActivityForResult(pickerIntent, MultipleFilePicker.REQUEST_CODE_MULTIPLE);
         } else {
-            Log.e(TAG, "No picker intent provided");
+            SecureLogger.e(TAG, "No picker intent provided");
             cleanup();
         }
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        Log.d(TAG, "Activity result received: requestCode=" + requestCode + 
+        SecureLogger.d(TAG, "Activity result received: requestCode=" + requestCode + 
                    ", resultCode=" + resultCode + ", hasData=" + (data != null));
 
         if (requestCode == MultipleFilePicker.REQUEST_CODE_MULTIPLE) {
@@ -63,7 +64,7 @@ public class MultipleFilePickerFragment extends Fragment {
                 getFragmentManager().beginTransaction().remove(this).commit();
             }
         } catch (Exception e) {
-            Log.e(TAG, "Error removing fragment: " + e.getMessage());
+            SecureLogger.e(TAG, "Error removing fragment: " + e.getMessage());
         }
     }
 }

@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.content.Context;
 import android.util.Log;
@@ -27,19 +28,19 @@ public class FileSecurityValidator {
      */
     public boolean validateFile(File file) {
         if (file == null || !file.exists()) {
-            Log.e(TAG, "File does not exist");
+            SecureLogger.e(TAG, "File does not exist");
             return false;
         }
 
         // Check file size
         long fileSize = file.length();
         if (fileSize > SecurityConfig.MAX_FILE_SIZE) {
-            Log.e(TAG, "File too large: " + fileSize + " bytes");
+            SecureLogger.e(TAG, "File too large: " + fileSize + " bytes");
             return false;
         }
 
         if (fileSize == 0) {
-            Log.e(TAG, "File is empty");
+            SecureLogger.e(TAG, "File is empty");
             return false;
         }
 
@@ -54,7 +55,7 @@ public class FileSecurityValidator {
             return false;
         }
 
-        Log.d(TAG, "File validation passed");
+        SecureLogger.d(TAG, "File validation passed");
         return true;
     }
 
@@ -70,7 +71,7 @@ public class FileSecurityValidator {
 
         for (String ext : blockedExtensions) {
             if (fileName.endsWith(ext)) {
-                Log.e(TAG, "Blocked file extension detected: " + ext);
+                SecureLogger.e(TAG, "Blocked file extension detected: " + ext);
                 return true;
             }
         }
@@ -96,21 +97,21 @@ public class FileSecurityValidator {
 
             // Windows executable (MZ header)
             if (header[0] == 0x4D && header[1] == 0x5A) {
-                Log.e(TAG, "Windows executable detected (MZ header)");
+                SecureLogger.e(TAG, "Windows executable detected (MZ header)");
                 return false;
             }
 
             // Linux executable (ELF)
             if (header[0] == 0x7F && header[1] == 0x45 &&
                     header[2] == 0x4C && header[3] == 0x46) {
-                Log.e(TAG, "Linux executable detected (ELF)");
+                SecureLogger.e(TAG, "Linux executable detected (ELF)");
                 return false;
             }
 
             // DEX file (Android)
             if (header[0] == 0x64 && header[1] == 0x65 &&
                     header[2] == 0x78 && header[3] == 0x0A) {
-                Log.e(TAG, "Android DEX file detected");
+                SecureLogger.e(TAG, "Android DEX file detected");
                 return false;
             }
 
@@ -118,7 +119,7 @@ public class FileSecurityValidator {
             if (header[0] == 0x50 && header[1] == 0x4B) {
                 String fileName = file.getName().toLowerCase();
                 if (fileName.endsWith(".apk") || fileName.endsWith(".jar")) {
-                    Log.e(TAG, "APK/JAR file detected");
+                    SecureLogger.e(TAG, "APK/JAR file detected");
                     return false;
                 }
                 // Allow other ZIP files (like docx, xlsx, etc.)
@@ -127,7 +128,7 @@ public class FileSecurityValidator {
             return true;
 
         } catch (Exception e) {
-            Log.e(TAG, "Error validating file signature: " + e.getMessage());
+            SecureLogger.e(TAG, "Error validating file signature: " + e.getMessage());
             return false;
         }
     }

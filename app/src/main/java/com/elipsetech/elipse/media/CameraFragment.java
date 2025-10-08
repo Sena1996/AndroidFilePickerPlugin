@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -43,7 +44,7 @@ public class CameraFragment extends Fragment {
         setRetainInstance(true);
 
         if (cameraIntent != null && cameraManager != null) {
-            Log.d(TAG, "Starting camera activity for: " + operationType);
+            SecureLogger.d(TAG, "Starting camera activity for: " + operationType);
             
             int requestCode;
             switch (operationType) {
@@ -63,21 +64,21 @@ public class CameraFragment extends Fragment {
             
             startActivityForResult(cameraIntent, requestCode);
         } else {
-            Log.e(TAG, "Camera intent or manager is null");
+            SecureLogger.e(TAG, "Camera intent or manager is null");
             cleanup();
         }
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        Log.d(TAG, "Camera activity result received: requestCode=" + requestCode + 
+        SecureLogger.d(TAG, "Camera activity result received: requestCode=" + requestCode + 
                    ", resultCode=" + resultCode + ", operationType=" + operationType);
 
         if (cameraManager != null) {
             // Pass result to CameraManager for processing
             cameraManager.processCameraResult(requestCode, resultCode, data, gameObject, callback);
         } else {
-            Log.e(TAG, "CameraManager is null, cannot process result");
+            SecureLogger.e(TAG, "CameraManager is null, cannot process result");
         }
 
         // Clean up fragment
@@ -92,7 +93,7 @@ public class CameraFragment extends Fragment {
                 getFragmentManager().beginTransaction().remove(this).commit();
             }
         } catch (Exception e) {
-            Log.e(TAG, "Error removing camera fragment: " + e.getMessage());
+            SecureLogger.e(TAG, "Error removing camera fragment: " + e.getMessage());
         }
     }
 }

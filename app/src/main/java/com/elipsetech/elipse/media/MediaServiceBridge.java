@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.app.Activity;
 import android.content.Context;
@@ -105,7 +106,7 @@ public class MediaServiceBridge {
         try {
             currentActivity = UnityPlayer.currentActivity;
             if (currentActivity == null) {
-                Log.w(TAG, "UnityPlayer.currentActivity is null - bridge not fully initialized");
+                SecureLogger.w(TAG, "UnityPlayer.currentActivity is null - bridge not fully initialized");
                 return;
             }
 
@@ -122,10 +123,10 @@ public class MediaServiceBridge {
             // Auto-cleanup old files on initialization for privacy compliance
             autoCleanupOldFiles();
 
-            Log.d(TAG, "MediaServiceBridge initialized successfully");
+            SecureLogger.d(TAG, "MediaServiceBridge initialized successfully");
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to initialize MediaServiceBridge: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to initialize MediaServiceBridge: " + e.getMessage(), e);
         }
     }
 
@@ -145,9 +146,9 @@ public class MediaServiceBridge {
                 if (mediaProcessor != null) {
                     mediaProcessor.cleanupThumbnails();
                 }
-                Log.d(TAG, "Auto-cleanup completed for privacy compliance");
+                SecureLogger.d(TAG, "Auto-cleanup completed for privacy compliance");
             } catch (Exception e) {
-                Log.e(TAG, "Auto-cleanup failed: " + e.getMessage());
+                SecureLogger.e(TAG, "Auto-cleanup failed: " + e.getMessage());
             }
         }).start();
     }
@@ -164,7 +165,7 @@ public class MediaServiceBridge {
      */
     public void pickDocumentWithOptions(String gameObject, String callback, String mimeType, 
                                       boolean generateThumbnails, boolean extractMetadata, int thumbnailSize) {
-        Log.d(TAG, "pickDocumentWithOptions called - GameObject: " + gameObject + 
+        SecureLogger.d(TAG, "pickDocumentWithOptions called - GameObject: " + gameObject + 
                    ", MimeType: " + mimeType + ", Thumbnails: " + generateThumbnails);
 
         this.currentGameObject = gameObject;
@@ -190,7 +191,7 @@ public class MediaServiceBridge {
      */
     public void pickMultipleDocuments(String gameObject, String callback, String[] mimeTypes, 
                                     int maxFiles, long maxFileSize, boolean allowMixedTypes) {
-        Log.d(TAG, "pickMultipleDocuments called - GameObject: " + gameObject + 
+        SecureLogger.d(TAG, "pickMultipleDocuments called - GameObject: " + gameObject + 
                    ", MaxFiles: " + maxFiles + ", AllowMixed: " + allowMixedTypes);
 
         if (currentActivity == null || multipleFilePicker == null) {
@@ -223,14 +224,14 @@ public class MediaServiceBridge {
                             callback,
                             jsonResponse
                     );
-                    Log.d(TAG, "Multiple file results sent to Unity: " + results.length() + " files");
+                    SecureLogger.d(TAG, "Multiple file results sent to Unity: " + results.length() + " files");
                 } catch (Exception e) {
-                    Log.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
+                    SecureLogger.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
                 }
             });
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to prepare multiple file results for Unity: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to prepare multiple file results for Unity: " + e.getMessage(), e);
         }
     }
 
@@ -311,10 +312,10 @@ public class MediaServiceBridge {
                         .add(fragment, "MEDIA_PICKER_" + currentOperationId)
                         .commit();
 
-                Log.d(TAG, "Document picker launched successfully");
+                SecureLogger.d(TAG, "Document picker launched successfully");
 
             } catch (Exception e) {
-                Log.e(TAG, "Failed to launch document picker: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Failed to launch document picker: " + e.getMessage(), e);
                 sendErrorToUnity("LAUNCH_ERROR", e.getMessage());
             }
         });
@@ -330,7 +331,7 @@ public class MediaServiceBridge {
             return;
         }
 
-        Log.d(TAG, "Processing selected file: " + anonymizeUri(uri));
+        SecureLogger.d(TAG, "Processing selected file: " + anonymizeUri(uri));
 
         // Process file in background thread to avoid blocking UI
         new Thread(() -> {
@@ -388,7 +389,7 @@ public class MediaServiceBridge {
                 sendResultToUnity("SUCCESS", fileData.toString());
 
             } catch (Exception e) {
-                Log.e(TAG, "Error processing selected file: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Error processing selected file: " + e.getMessage(), e);
                 sendErrorToUnity("PROCESSING_ERROR", e.getMessage());
             }
         }).start();
@@ -437,7 +438,7 @@ public class MediaServiceBridge {
             output.flush();
         }
 
-        Log.d(TAG, "File copied to private storage: " + anonymizePath(destFile.getAbsolutePath()) + 
+        SecureLogger.d(TAG, "File copied to private storage: " + anonymizePath(destFile.getAbsolutePath()) + 
                    " (Size: " + destFile.length() + " bytes)");
 
         return destFile;
@@ -465,14 +466,14 @@ public class MediaServiceBridge {
                             currentCallback,
                             jsonResponse
                     );
-                    Log.d(TAG, "Result sent to Unity: " + status);
+                    SecureLogger.d(TAG, "Result sent to Unity: " + status);
                 } catch (Exception e) {
-                    Log.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
+                    SecureLogger.e(TAG, "Failed to send Unity message: " + e.getMessage(), e);
                 }
             });
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to prepare result for Unity: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to prepare result for Unity: " + e.getMessage(), e);
         }
     }
 
@@ -488,7 +489,7 @@ public class MediaServiceBridge {
             sendResultToUnity("ERROR", error.toString());
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to send error to Unity: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to send error to Unity: " + e.getMessage(), e);
         }
     }
 
@@ -497,7 +498,7 @@ public class MediaServiceBridge {
      */
     public void capturePhoto(String gameObject, String callback, String photoQuality, 
                            String cameraFacing, boolean saveToGallery) {
-        Log.d(TAG, "capturePhoto called - GameObject: " + gameObject + 
+        SecureLogger.d(TAG, "capturePhoto called - GameObject: " + gameObject + 
                    ", Quality: " + photoQuality + ", Camera: " + cameraFacing);
 
         if (currentActivity == null || cameraManager == null) {
@@ -514,7 +515,7 @@ public class MediaServiceBridge {
      */
     public void captureVideo(String gameObject, String callback, String videoQuality, 
                            String cameraFacing, int maxDurationSeconds, boolean saveToGallery) {
-        Log.d(TAG, "captureVideo called - GameObject: " + gameObject + 
+        SecureLogger.d(TAG, "captureVideo called - GameObject: " + gameObject + 
                    ", Quality: " + videoQuality + ", Duration: " + maxDurationSeconds);
 
         if (currentActivity == null || cameraManager == null) {
@@ -561,7 +562,7 @@ public class MediaServiceBridge {
                 sendResultToUnity("SUCCESS", fileData.toString());
 
             } catch (Exception e) {
-                Log.e(TAG, "Error processing camera file: " + e.getMessage(), e);
+                SecureLogger.e(TAG, "Error processing camera file: " + e.getMessage(), e);
                 sendCameraError(gameObject, callback, "PROCESSING_ERROR", e.getMessage());
             }
         }).start();
@@ -579,7 +580,7 @@ public class MediaServiceBridge {
             sendResultToUnity("ERROR", error.toString());
 
         } catch (Exception e) {
-            Log.e(TAG, "Failed to send camera error to Unity: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to send camera error to Unity: " + e.getMessage(), e);
         }
     }
 
@@ -598,7 +599,7 @@ public class MediaServiceBridge {
                             deletedCount++;
                         }
                     }
-                    Log.d(TAG, "Cleanup completed - deleted " + deletedCount + " temporary files");
+                    SecureLogger.d(TAG, "Cleanup completed - deleted " + deletedCount + " temporary files");
                 }
             }
             
@@ -618,7 +619,7 @@ public class MediaServiceBridge {
             }
             
         } catch (Exception e) {
-            Log.e(TAG, "Cleanup failed: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Cleanup failed: " + e.getMessage(), e);
         }
     }
 
@@ -665,12 +666,12 @@ public class MediaServiceBridge {
                             progressData.toString()
                     );
                 } catch (Exception e) {
-                    Log.w(TAG, "Failed to send progress update: " + e.getMessage());
+                    SecureLogger.w(TAG, "Failed to send progress update: " + e.getMessage());
                 }
             });
 
         } catch (Exception e) {
-            Log.w(TAG, "Failed to create progress update: " + e.getMessage());
+            SecureLogger.w(TAG, "Failed to create progress update: " + e.getMessage());
         }
     }
 
@@ -699,7 +700,7 @@ public class MediaServiceBridge {
                 return mediaProcessor.generateVideoThumbnail(file, thumbnailSize);
             }
         } catch (Exception e) {
-            Log.w(TAG, "Failed to generate thumbnail: " + e.getMessage());
+            SecureLogger.w(TAG, "Failed to generate thumbnail: " + e.getMessage());
         }
         return null;
     }
@@ -720,7 +721,7 @@ public class MediaServiceBridge {
                 return mediaProcessor.extractBasicMetadata(file);
             }
         } catch (Exception e) {
-            Log.w(TAG, "Failed to extract metadata: " + e.getMessage());
+            SecureLogger.w(TAG, "Failed to extract metadata: " + e.getMessage());
             return "{}";
         }
     }
@@ -737,7 +738,7 @@ public class MediaServiceBridge {
             info.put("timestamp", System.currentTimeMillis());
             return info.toString();
         } catch (Exception e) {
-            Log.e(TAG, "Failed to get bridge info: " + e.getMessage(), e);
+            SecureLogger.e(TAG, "Failed to get bridge info: " + e.getMessage(), e);
             return "{}";
         }
     }

@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -42,7 +43,7 @@ public class PermissionManager {
 
         // Check if already granted
         if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-            Log.d(TAG, "Permission already granted: " + permission);
+            SecureLogger.d(TAG, "Permission already granted: " + permission);
             callback.onResult(true);
             return;
         }
@@ -154,7 +155,7 @@ public class PermissionManager {
             boolean granted = grantResults.length > 0 &&
                     grantResults[0] == PackageManager.PERMISSION_GRANTED;
 
-            Log.d(TAG, "Permission result: " + granted);
+            SecureLogger.d(TAG, "Permission result: " + granted);
 
             if (pendingCallback != null) {
                 pendingCallback.onResult(granted);

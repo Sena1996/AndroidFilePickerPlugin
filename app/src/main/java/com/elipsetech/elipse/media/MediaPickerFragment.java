@@ -1,4 +1,5 @@
 package com.elipsetech.elipse.media;
+import com.elipsetech.elipse.core.SecureLogger;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -33,17 +34,17 @@ public class MediaPickerFragment extends Fragment {
         setRetainInstance(true);
 
         if (pickerIntent != null) {
-            Log.d(TAG, "Starting media picker activity");
+            SecureLogger.d(TAG, "Starting media picker activity");
             startActivityForResult(pickerIntent, REQUEST_CODE);
         } else {
-            Log.e(TAG, "No picker intent provided");
+            SecureLogger.e(TAG, "No picker intent provided");
             cleanup();
         }
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        Log.d(TAG, "Activity result received: requestCode=" + requestCode + 
+        SecureLogger.d(TAG, "Activity result received: requestCode=" + requestCode + 
                    ", resultCode=" + resultCode + ", hasData=" + (data != null));
 
         if (requestCode == REQUEST_CODE) {
@@ -51,9 +52,9 @@ public class MediaPickerFragment extends Fragment {
 
             if (resultCode == Activity.RESULT_OK && data != null) {
                 selectedUri = data.getData();
-                Log.d(TAG, "File selected successfully");
+                SecureLogger.d(TAG, "File selected successfully");
             } else {
-                Log.d(TAG, "File selection cancelled or failed");
+                SecureLogger.d(TAG, "File selection cancelled or failed");
             }
 
             // Process result through MediaServiceBridge
@@ -74,7 +75,7 @@ public class MediaPickerFragment extends Fragment {
                 getFragmentManager().beginTransaction().remove(this).commit();
             }
         } catch (Exception e) {
-            Log.e(TAG, "Error removing fragment: " + e.getMessage());
+            SecureLogger.e(TAG, "Error removing fragment: " + e.getMessage());
         }
     }
 }
