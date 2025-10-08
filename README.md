@@ -2,12 +2,20 @@
 
 **Simple Android file picker for Unity - Ready to use!**
 
-## 🚀 Quick Install
+## 🚀 Installation Options
 
-**Unity Package Manager:**
+### Option 1: Manual Install (No Warnings)
+1. **Download:** `ManualInstall/Assets/` folder from this repository
+2. **Copy to your project:** 
+   - `UnityServiceBridge.aar` → `YourProject/Assets/Plugins/Android/`
+   - `AndroidFilePicker.cs` → `YourProject/Assets/Scripts/`
+3. **Done!** No meta file warnings, clean integration
+
+### Option 2: Unity Package Manager (Git)
 ```
 https://github.com/Sena1996/AndroidFilePickerPlugin.git?path=/UnityPackage
 ```
+*(Note: May show harmless meta file warnings)*
 
 ## 📦 What's This Repository
 
