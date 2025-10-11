@@ -1,7 +1,7 @@
 {
   "name": "com.elipsetech.elipse",
   "displayName": "UnityServiceBridge - Enterprise Services",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "unity": "2020.3",
   "description": "Comprehensive Unity plugin providing media operations, authentication, and cloud services with enterprise-grade security. Features modular service architecture for independent development and deployment.",
   "keywords": ["android", "services", "media", "security", "mobile", "enterprise", "bridge"],
@@ -9,6 +9,11 @@
   "author": {
     "name": "Elipse Technology",
     "url": "https://github.com/elipsetech"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elipsetech/AndroidFilePickerPlugin.git",
+    "directory": "UnityPackage"
   },
   "dependencies": {},
   "samples": [
