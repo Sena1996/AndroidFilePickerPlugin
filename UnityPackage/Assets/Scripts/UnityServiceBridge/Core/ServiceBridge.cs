@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityServiceBridge.Services.Media;
-using UnityServiceBridge.Services.Google;
+using UnityServiceBridge.Services.OAuth;
 
 namespace UnityServiceBridge.Core
 {
@@ -32,7 +32,7 @@ namespace UnityServiceBridge.Core
         
         [Header("Service Enablement")]
         public bool enableMediaService = true;
-        public bool enableGoogleService = true;
+        public bool enableOAuthService = true;
         public bool enableIdentityService = false;
         public bool enableCloudService = false;
         public bool enableDataService = false;
@@ -40,7 +40,7 @@ namespace UnityServiceBridge.Core
 
         // Service references
         public MediaService MediaService { get; private set; }
-        public GoogleService GoogleService { get; private set; }
+        public OAuthService OAuthService { get; private set; }
         // TODO: Add other services as they're implemented
         // public IdentityService IdentityService { get; private set; }
         // public CloudService CloudService { get; private set; }
@@ -111,7 +111,6 @@ namespace UnityServiceBridge.Core
         {
             var config = ScriptableObject.CreateInstance<ServiceBridgeConfiguration>();
             config.mediaServiceConfig = new MediaConfiguration();
-            config.googleServiceConfig = new GoogleConfiguration();
             return config;
         }
 
@@ -128,13 +127,13 @@ namespace UnityServiceBridge.Core
                 Debug.Log("UnityServiceBridge: MediaService registered");
             }
 
-            // Register GoogleService if enabled
-            if (enableGoogleService)
+            // Register OAuthService if enabled
+            if (enableOAuthService)
             {
-                GoogleService = CreateService<GoogleService>(configuration.googleServiceConfig);
-                registry.RegisterService(GoogleService);
-                LoadedServices.Add("GoogleService");
-                Debug.Log("UnityServiceBridge: GoogleService registered");
+                OAuthService = new OAuthService();
+                registry.RegisterService(OAuthService);
+                LoadedServices.Add("OAuthService");
+                Debug.Log("UnityServiceBridge: OAuthService registered");
             }
 
             // TODO: Register other services as they're implemented
@@ -162,40 +161,12 @@ namespace UnityServiceBridge.Core
         public static class Services
         {
             public static MediaService Media => Instance.MediaService;
-            public static GoogleService Google => Instance.GoogleService;
+            public static OAuthService OAuth => Instance.OAuthService;
             // TODO: Add other services as they're implemented
             // public static IdentityService Identity => Instance.IdentityService;
             // public static CloudService Cloud => Instance.CloudService;
             // public static DataService Data => Instance.DataService;
             // public static IntelligenceService Intelligence => Instance.IntelligenceService;
-        }
-
-        /// <summary>
-        /// Configure Google service after initialization
-        /// </summary>
-        public void ConfigureGoogleService(GoogleConfiguration config)
-        {
-            if (configuration == null)
-            {
-                LoadConfiguration();
-            }
-            
-            configuration.googleServiceConfig = config;
-            
-            // Re-register Google service if it's enabled but not registered
-            if (enableGoogleService && GoogleService == null)
-            {
-                RegisterGoogleService();
-            }
-        }
-        
-        private void RegisterGoogleService()
-        {
-            var registry = ServiceRegistry.Instance;
-            GoogleService = CreateService<GoogleService>(configuration.googleServiceConfig);
-            registry.RegisterService(GoogleService);
-            LoadedServices.Add("GoogleService");
-            Debug.Log("UnityServiceBridge: GoogleService registered");
         }
 
         void OnDestroy()
@@ -220,7 +191,6 @@ namespace UnityServiceBridge.Core
     {
         [Header("Service Configurations")]
         public MediaConfiguration mediaServiceConfig = new MediaConfiguration();
-        public GoogleConfiguration googleServiceConfig = new GoogleConfiguration();
         
         // TODO: Add other service configurations as they're implemented
         // public IdentityConfiguration identityServiceConfig = new IdentityConfiguration();

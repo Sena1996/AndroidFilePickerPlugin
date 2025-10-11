@@ -39,8 +39,28 @@
          - Does NOT share data with third parties
          - Processes all files locally on device
          - Automatically deletes temporary files for privacy
-         - Uses official Google Credential Manager for authentication
+         - Uses secure OAuth 2.0 with Chrome Custom Tabs for authentication
          - Complies with GDPR, COPPA, and Google Play policies
     -->
+
+    <application>
+        <!-- OAuth Callback Activity for handling Google OAuth deep links -->
+        <activity 
+            android:name="com.elipsetech.elipse.oauth.OAuthCallbackActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            
+            <!-- Intent filter for OAuth 2.0 callback -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data 
+                    android:scheme="com.elipsetech.elipse"
+                    android:host="oauth2callback" />
+            </intent-filter>
+        </activity>
+    </application>
 
 </manifest>

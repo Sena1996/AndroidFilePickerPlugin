@@ -99,17 +99,12 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.core:core:1.10.1'
     implementation 'androidx.documentfile:documentfile:1.0.1'
-
-    // Google Authentication - Multiple approaches for compatibility
-    // Credential Manager API (2025) - Primary method
-    implementation 'androidx.credentials:credentials:1.2.2'
-    implementation 'androidx.credentials:credentials-play-services-auth:1.2.2'
-    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.0'
     
-    // Google Play Services Auth - Fallback method  
-    implementation 'com.google.android.gms:play-services-auth:21.0.0'
-    implementation 'com.google.android.gms:play-services-base:18.2.0'
-    implementation 'com.google.android.gms:play-services-tasks:18.0.2'
+    // Chrome Custom Tabs for OAuth
+    implementation 'androidx.browser:browser:1.7.0'
+
+    // OAuth 2.0 implementation - Modern, secure, Google-recommended approach
+    // Note: No additional Google dependencies needed - OAuth uses Chrome Custom Tabs only
 
     // Test dependencies
     testImplementation 'junit:junit:4.13.2'

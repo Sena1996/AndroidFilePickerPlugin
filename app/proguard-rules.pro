@@ -127,27 +127,7 @@
     public void onActivityResult(int, int, android.content.Intent);
 }
 
-# Keep GoogleAuthBridgeEnhanced with EXACT methods
--keep class com.elipsetech.elipse.google.GoogleAuthBridgeEnhanced {
-    public static com.elipsetech.elipse.google.GoogleAuthBridgeEnhanced getInstance();
-    public <init>(android.app.Activity, java.lang.String);
-    public void signInWithGoogle(java.lang.String, boolean, boolean, boolean, java.lang.String);
-    public void signOut();
-    public void silentSignIn(java.lang.String);
-    public java.lang.String getAuthCapabilities();
-    public boolean isSignedIn();
-    public void onActivityResult(int, int, android.content.Intent);
-    public void setUnityGameObjectName(java.lang.String);
-}
-
-# Keep GoogleAuthBridge (legacy fallback) with EXACT methods
--keep class com.elipsetech.elipse.google.GoogleAuthBridge {
-    public static com.elipsetech.elipse.google.GoogleAuthBridge getInstance();
-    public <init>(android.app.Activity, java.lang.String);
-    public void signInWithGoogle(java.lang.String, boolean, boolean, boolean, java.lang.String);
-    public void signOut();
-    public void onActivityResult(int, int, android.content.Intent);
-}
+# Old Google Auth classes removed - using OAuth implementation only
 
 # Keep MediaProcessor with EXACT methods
 -keep class com.elipsetech.elipse.media.MediaProcessor {
@@ -158,6 +138,28 @@
     public java.lang.String extractVideoMetadata(java.io.File);
     public java.lang.String extractBasicMetadata(java.io.File);
     public void cleanupThumbnails();
+}
+
+#============================================
+# OAuth Classes (CRITICAL - Unity calls these)
+#============================================
+# Keep GoogleOAuthManager with EXACT method signatures
+-keep class com.elipsetech.elipse.oauth.GoogleOAuthManager {
+    public static com.elipsetech.elipse.oauth.GoogleOAuthManager getInstance();
+    public <init>();
+    public void initialize(java.lang.String, java.lang.String[]);
+    public void startGoogleAuth();
+    public boolean validateState(java.lang.String);
+    public java.lang.String getOAuthInfo();
+    public boolean isCustomTabsAvailable();
+    public void cleanup();
+}
+
+# Keep OAuthCallbackActivity with EXACT method signatures  
+-keep class com.elipsetech.elipse.oauth.OAuthCallbackActivity {
+    public <init>();
+    public void onCreate(android.os.Bundle);
+    public void onNewIntent(android.content.Intent);
 }
 
 #============================================
@@ -207,36 +209,17 @@
 -keep class androidx.core.content.ContextCompat { *; }
 -keep class androidx.documentfile.provider.DocumentFile { *; }
 
-# AndroidX Credentials (for Google Auth)
--keep class androidx.credentials.** { *; }
--keep interface androidx.credentials.** { *; }
--keep class androidx.credentials.CredentialManager { *; }
--keep class androidx.credentials.GetCredentialRequest { *; }
--keep class androidx.credentials.GetCredentialResponse { *; }
--keep class androidx.credentials.CredentialManagerCallback { *; }
--keep class androidx.credentials.exceptions.** { *; }
+# Chrome Custom Tabs (for OAuth)
+-keep class androidx.browser.customtabs.** { *; }
+-keep interface androidx.browser.customtabs.** { *; }
+-keep class androidx.browser.customtabs.CustomTabsIntent { *; }
+-keep class androidx.browser.customtabs.CustomTabsIntent$Builder { *; }
+
+# OAuth 2.0 implementation uses Chrome Custom Tabs only - no additional Google dependencies needed
 
 # Keep AndroidX annotations
 -keepattributes *Annotation*
 -keep class androidx.annotation.** { *; }
-
-#============================================
-# Google Play Services (for Google Auth fallback)
-#============================================
--keep class com.google.android.gms.** { *; }
--keep interface com.google.android.gms.** { *; }
--keep class com.google.android.gms.auth.api.signin.** { *; }
--keep class com.google.android.gms.common.api.** { *; }
--keep class com.google.android.gms.tasks.** { *; }
-
-# Google Identity (for modern Google Auth)
--keep class com.google.android.libraries.identity.googleid.** { *; }
--keep class com.google.android.libraries.identity.googleid.GetGoogleIdOption { *; }
--keep class com.google.android.libraries.identity.googleid.GoogleIdTokenCredential { *; }
-
-# Google Play Services ProGuard warnings suppression
--dontwarn com.google.android.gms.**
--dontwarn com.google.android.libraries.identity.**
 
 #============================================
 # JSON Processing
@@ -263,6 +246,12 @@
 -keep class java.security.** { *; }
 -keep class javax.crypto.** { *; }
 -keep class javax.crypto.spec.** { *; }
+
+# Keep OAuth-specific security classes
+-keep class java.security.SecureRandom { *; }
+-keep class java.util.Base64 { *; }
+-keep class java.util.Base64$Encoder { *; }
+-keep class java.util.Base64$Decoder { *; }
 
 # Keep Android security classes
 -keep class android.security.** { *; }
