@@ -165,11 +165,6 @@ namespace UnityServiceBridge.Services.Media
                         
                         // Convert C# string array to Java string array
                         string[] mimeTypes = request.MimeTypes ?? new string[] { "*/*" };
-                        AndroidJavaObject javaStringArray = new AndroidJavaObject("java.lang.String", mimeTypes.Length);
-                        for (int i = 0; i < mimeTypes.Length; i++)
-                        {
-                            javaStringArray.Set(i, mimeTypes[i]);
-                        }
                         
                         bridgeInstance.Call("pickMultipleDocuments", 
                                           gameObject.name, 
