@@ -1,0 +1,25 @@
+{
+  "name": "com.elipsetech.androidfilepicker",
+  "displayName": "Android File Picker Plugin",
+  "version": "2.1.0",
+  "unity": "2019.4",
+  "description": "A comprehensive file picker plugin for Unity that supports single and multiple file selection, camera operations, and media handling with robust security validation. Fully compliant with Google Play Store policies, GDPR, and privacy regulations.",
+  "keywords": ["android", "file", "picker", "media", "security", "mobile", "unity"],
+  "category": "Mobile",
+  "author": {
+    "name": "Sena1996",
+    "url": "https://github.com/Sena1996"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sena1996/AndroidFilePickerPlugin.git"
+  },
+  "dependencies": {},
+  "samples": [
+    {
+      "displayName": "File Picker Examples",
+      "description": "Complete examples showing file picker usage with security best practices",
+      "path": "UnityPackage/Assets/Examples"
+    }
+  ]
+}
